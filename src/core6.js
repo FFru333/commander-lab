@@ -20,7 +20,8 @@ document.addEventListener("visibilitychange",()=>{if(!L$("life").hidden&&documen
 function openLife(){const O=L$("life");O.hidden=false;document.documentElement.classList.add("lifeon");lifePrevHash=location.hash;history.replaceState(null,"","#play");renderLife();wakeOn();}
 function closeLife(){L$("life").hidden=true;document.documentElement.classList.remove("lifeon");L$("lMenu").hidden=true;L$("lSheet").hidden=true;
   if(lifeWake){lifeWake.release().catch(()=>{});lifeWake=null;}history.replaceState(null,"",lifePrevHash&&lifePrevHash!=="#play"?lifePrevHash:"#home");}
-function renderLife(){const G=L$("lGrid"),T=LIFE_SEATS[LIFE.n],table=LIFE.orient==="table";
+/* with two players the seats always face each other: each number points at its owner, the tops meet in the middle */
+function renderLife(){const G=L$("lGrid"),T=LIFE_SEATS[LIFE.n],table=LIFE.orient==="table"||LIFE.n===2;
   const uc=LIFE.n<=2?1:LIFE.n<=4?2:3;G.style.gridTemplateColumns=table?T.cols:"repeat("+uc+",1fr)";G.style.gridTemplateRows=table?T.rows:"repeat("+Math.ceil(LIFE.n/uc)+",1fr)";
   G.innerHTML="";
   LIFE.players.forEach((p,i)=>{const [area,rot]=T.seats[i];const el=document.createElement("section");el.className="lseat";el.dataset.i=i;
@@ -83,7 +84,7 @@ function openMenu(){const M=L$("lMenu");L$("lSheet").hidden=true;
   M.innerHTML='<div class="lsbox"><div class="lshead"><b>Game</b><button type="button" class="ghostbtn" data-m="hide">Back</button></div>'+
     '<p class="lslbl">Players</p><div class="lseg">'+[2,3,4,5,6].map(n=>'<button type="button" data-n="'+n+'" aria-pressed="'+(LIFE.n===n)+'">'+n+'</button>').join("")+'</div>'+
     '<p class="lslbl">Starting life</p><div class="lseg">'+[20,25,30,40].map(n=>'<button type="button" data-s="'+n+'" aria-pressed="'+(LIFE.start===n)+'">'+n+'</button>').join("")+'</div>'+
-    '<p class="lslbl">Layout</p><div class="lseg"><button type="button" data-o="table" aria-pressed="'+(LIFE.orient==="table")+'">Around the table</button><button type="button" data-o="upright" aria-pressed="'+(LIFE.orient==="upright")+'">All facing me</button></div>'+
+    (LIFE.n===2?'':'<p class="lslbl">Layout</p><div class="lseg"><button type="button" data-o="table" aria-pressed="'+(LIFE.orient==="table")+'">Around the table</button><button type="button" data-o="upright" aria-pressed="'+(LIFE.orient==="upright")+'">All facing me</button></div>')+
     '<div class="lacts"><button type="button" data-m="first">Random first player</button><button type="button" data-m="d20">Roll d20</button><button type="button" data-m="d6">Roll d6</button><button type="button" data-m="coin">Flip a coin</button></div>'+
     (lifeRoll?'<p class="lroll" role="status">'+esc(lifeRoll)+'</p>':'')+
     '<div class="lacts"><button type="button" class="btn-acc" data-m="restart">Restart game</button><button type="button" data-m="exit">Exit</button></div></div>';
@@ -100,7 +101,8 @@ L$("lMenu").addEventListener("click",async e=>{const M=L$("lMenu");if(e.target==
   if(m==="d20"){lifeRoll="d20: "+rnd(20);openMenu();}
   if(m==="d6"){lifeRoll="d6: "+rnd(6);openMenu();}
   if(m==="coin"){lifeRoll=rnd(2)===1?"Heads":"Tails";openMenu();}
-  if(m==="restart"){if(!await ask("Start a new game? Life, poison and commander damage go back to the start. Names and colours stay.","Restart"))return;lifeNew(LIFE.n,LIFE.start,true);lifeRoll="";renderLife();M.hidden=true;}
+  if(m==="restart"){if(!b.dataset.arm){b.dataset.arm="1";b.textContent="Tap again to restart";b.classList.add("arm");setTimeout(()=>{if(b.isConnected&&b.dataset.arm){delete b.dataset.arm;b.textContent="Restart game";b.classList.remove("arm");}},3500);return;}
+    lifeNew(LIFE.n,LIFE.start,true);lifeRoll="";renderLife();M.hidden=true;}
   if(m==="exit")closeLife();});
 document.getElementById("playOpen").addEventListener("click",openLife);
 document.addEventListener("click",e=>{if(e.target.closest('[data-act="play"]'))openLife();});
