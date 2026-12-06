@@ -39,9 +39,9 @@ function paintSeat(i){const p=LIFE.players[i],el=L$("lGrid").querySelector('.lse
   el.querySelector(".llife b").textContent=p.life;el.classList.toggle("dead",isDead(p));
   const hits=Object.keys(p.cmd).map(Number).filter(j=>p.cmd[j]>0&&LIFE.players[j]);
   el.querySelector(".lchips").innerHTML=(hits.length||p.poison)?
-    hits.map(j=>{const o=LIFE.players[j],v=p.cmd[j];return '<button type="button" data-sheet="'+i+'" class="cdp'+(v>=15?" warn":"")+'" style="--oc:'+esc(o.color)+'" aria-label="'+v+' commander damage from '+esc(o.name)+'"><i></i>'+v+'</button>';}).join("")+
-    (p.poison?'<button type="button" data-sheet="'+i+'" class="cdp pois'+(p.poison>=7?" warn":"")+'" aria-label="'+p.poison+' poison counters"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c3 4 6 7 6 11a6 6 0 0 1-12 0c0-4 3-7 6-11z"/></svg>'+p.poison+'</button>':'')
-    :'<button type="button" data-sheet="'+i+'" class="cdp none">Damage</button>';}
+    hits.map(j=>{const o=LIFE.players[j],v=p.cmd[j];return '<button type="button" data-dmg="'+j+'" class="cdp'+(v>=15?" warn":"")+'" style="--oc:'+esc(o.color)+'" aria-label="'+v+' commander damage from '+esc(o.name)+'"><i></i>'+v+'</button>';}).join("")+
+    (p.poison?'<button type="button" data-dmg="p" class="cdp pois'+(p.poison>=7?" warn":"")+'" aria-label="'+p.poison+' poison counters"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c3 4 6 7 6 11a6 6 0 0 1-12 0c0-4 3-7 6-11z"/></svg>'+p.poison+'</button>':'')
+    :'<button type="button" data-dmg="" class="cdp none">Damage</button>';}
 /* life changes: tap = 1, hold = 10 every half second; a bubble sums the recent change */
 const lifeDelta={};
 function changeLife(i,d){const p=LIFE.players[i];p.life+=d;saveLife();paintSeat(i);
@@ -53,44 +53,54 @@ L$("lGrid").addEventListener("pointerdown",e=>{const z=e.target.closest(".lzone"
   const up=()=>{clearTimeout(holdT);clearInterval(holdI);if(!held)changeLife(i,d);window.removeEventListener("pointerup",up);window.removeEventListener("pointercancel",cancel);};
   const cancel=()=>{clearTimeout(holdT);clearInterval(holdI);window.removeEventListener("pointerup",up);window.removeEventListener("pointercancel",cancel);};
   window.addEventListener("pointerup",up);window.addEventListener("pointercancel",cancel);});
-L$("lGrid").addEventListener("click",e=>{const b=e.target.closest("[data-sheet]");if(b)openSheet(+b.dataset.sheet);});
+L$("lGrid").addEventListener("click",e=>{const d=e.target.closest("[data-dmg]");if(d){const v=d.dataset.dmg;openDmg(v==="p"?"poison":"cmd",v&&v!=="p"?+v:null);return;}const b=e.target.closest("[data-sheet]");if(b)openSheet(+b.dataset.sheet);});
 L$("lGrid").addEventListener("contextmenu",e=>e.preventDefault());
 /* per-player sheet: commander damage from each opponent, poison, name, colour, commander art */
-/* damage sheet: one card per opponent, in their colour, with a bar to 21; poison with a bar to 10. Opens facing the player who tapped. */
-function openSheet(i){const p=LIFE.players[i],S=L$("lSheet");L$("lMenu").hidden=true;
-  const opp=LIFE.players.map((o,j)=>j).filter(j=>j!==i);
+/* player sheet: name, colour, commander art */
+function openSheet(i){const p=LIFE.players[i],S=L$("lSheet");L$("lMenu").hidden=true;L$("lDmg").hidden=true;
   const decks=Object.keys(DECKS.list).filter(id=>(DECKS.list[id].cmd||[]).length);
-  const card=(cls,style,title,sub,v,max,attrs,lbl)=>'<div class="cdcard'+cls+(v>=max?" lethal":"")+'" style="'+style+'"><div class="cdtop"><b>'+title+'</b><small>'+sub+'</small></div>'+
-    '<div class="cdrow"><div class="cdnum">'+v+'<span>/'+max+'</span></div>'+
-    '<div class="cdbtns"><button type="button" '+attrs+' data-d="-1" aria-label="One less '+lbl+'">−</button><button type="button" '+attrs+' data-d="1" aria-label="One more '+lbl+'">+</button></div></div>'+
-    '<div class="cdbar"><i style="width:'+Math.min(100,v/max*100)+'%"></i></div>'+(v>=max?'<em>Out</em>':'')+'</div>';
-  const open=S.dataset.player==="1"&&S.dataset.i===String(i);
-  S.innerHTML='<div class="lsbox cdbox" style="--pc:'+esc(p.color)+'"><div class="lshead"><b>'+esc(p.name)+'</b><button type="button" class="ghostbtn" data-x="close">Done</button></div>'+
-    '<p class="cdhelp">Damage <b>you took</b> from each commander. Each point also takes 1 life. 21 from one commander, or 10 poison, and you are out.</p>'+
-    '<div class="cdgrid">'+opp.map(j=>{const o=LIFE.players[j];return card("","--oc:"+esc(o.color),esc(o.name),o.cmdName?esc(o.cmdName):"their commander",p.cmd[j]||0,21,'data-c="'+j+'"',"damage from "+esc(o.name));}).join("")+
-    card(" pois","--oc:#7bc47f","Poison","from any source",p.poison,10,'data-p="1"',"poison counter")+'</div>'+
-    '<details class="lsplayer"'+(open?" open":"")+'><summary>Name, colour and commander</summary>'+
+  S.innerHTML='<div class="lsbox" style="--pc:'+esc(p.color)+'"><div class="lshead"><b>'+esc(p.name)+'</b><button type="button" class="ghostbtn" data-x="close">Done</button></div>'+
     '<label class="lsfield">Name<input id="lsName" value="'+esc(p.name)+'" maxlength="24" autocomplete="off"></label>'+
     '<div class="lscolors" role="group" aria-label="Colour">'+LIFE_COLORS.map(c=>'<button type="button" data-col="'+c+'" style="background:'+c+'" aria-pressed="'+(c===p.color)+'" aria-label="Colour '+c+'"></button>').join("")+'</div>'+
     '<label class="lsfield">Commander<input id="lsCmd" value="'+esc(p.cmdName)+'" placeholder="Type a commander for the background" autocomplete="off"></label>'+
     (decks.length?'<div class="lsdecks">'+decks.map(id=>'<button type="button" data-deck="'+esc(id)+'">'+esc(DECKS.list[id].name)+'</button>').join("")+'</div>':'')+
-    (p.art?'<button type="button" class="ghostbtn" data-x="noart">Remove background</button>':'')+'</details></div>';
+    (p.art?'<button type="button" class="ghostbtn" data-x="noart">Remove background</button>':'')+'</div>';
   const seat=L$("lGrid").querySelector('.lseat[data-i="'+i+'"]'),rot=LIFE.orient==="table"||LIFE.n===2?+(seat&&seat.dataset.rot||0):0;
   S.style.setProperty("--sr",rot+"deg");S.classList.toggle("side",Math.abs(rot)===90);
-  S.querySelector("details").addEventListener("toggle",e=>{S.dataset.player=e.target.open?"1":"";});
   S.hidden=false;S.dataset.i=i;}
+/* one shared damage screen: pick the attacking commander, then give damage to each player. Poison has its own tab. */
+let dmgMode="cmd";
+function openDmg(mode,att){const D=L$("lDmg");L$("lMenu").hidden=true;L$("lSheet").hidden=true;if(mode)dmgMode=mode;
+  if(att!=null)LIFE.att=att;if(LIFE.att==null||!LIFE.players[LIFE.att])LIFE.att=0;const A=LIFE.att,ap=LIFE.players[A];
+  const card=(k,v,max,attr,sub)=>{const q=LIFE.players[k];return '<div class="cdcard'+(v>=max?" lethal":"")+'" style="--oc:'+esc(q.color)+'"><div class="cdtop"><b>'+esc(q.name)+'</b><small>'+sub+'</small></div>'+
+    '<div class="cdrow"><div class="cdnum">'+v+'<span>/'+max+'</span></div><div class="cdbtns"><button type="button" '+attr+' data-d="-1" aria-label="One less for '+esc(q.name)+'">−</button><button type="button" '+attr+' data-d="1" aria-label="One more for '+esc(q.name)+'">+</button></div></div>'+
+    '<div class="cdbar"><i style="width:'+Math.min(100,v/max*100)+'%"></i></div>'+(v>=max?'<em>Out</em>':'')+'</div>';};
+  let h='<div class="lsbox dmgbox"><div class="lshead"><b class="nob">Damage</b><button type="button" class="ghostbtn" data-x="close">Done</button></div>'+
+    '<div class="lseg dmgseg"><button type="button" data-mode="cmd" aria-pressed="'+(dmgMode==="cmd")+'">Commander</button><button type="button" data-mode="poison" aria-pressed="'+(dmgMode==="poison")+'">Poison</button></div>';
+  if(dmgMode==="cmd"){
+    h+='<p class="lslbl">Who is attacking?</p><div class="attrow">'+LIFE.players.map((q,j)=>'<button type="button" data-att="'+j+'" style="--oc:'+esc(q.color)+'" aria-pressed="'+(j===A)+'"><i></i><span>'+esc(q.name)+(q.cmdName?'<small>'+esc(q.cmdName)+'</small>':'')+'</span></button>').join("")+'</div>'+
+      '<p class="cdhelp">Damage dealt by <b>'+esc(ap.name)+'</b>\'s commander to each player. Every point also takes 1 life. 21 from the same commander and that player is out.</p>'+
+      '<div class="cdgrid">'+LIFE.players.map((q,k)=>k===A?'':card(k,q.cmd[A]||0,21,'data-def="'+k+'"',"took from "+esc(ap.name))).join("")+'</div>';
+  }else{
+    h+='<p class="cdhelp">Poison counters on each player. 10 and that player is out.</p><div class="cdgrid">'+LIFE.players.map((q,k)=>card(k,q.poison,10,'data-pz="'+k+'"',"poison counters")).join("")+'</div>';}
+  D.innerHTML=h+'</div>';D.hidden=false;saveLife();}
 function setCmdArt(i,name){const p=LIFE.players[i];p.cmdName=name;p.art=name?"https://api.scryfall.com/cards/named?fuzzy="+encodeURIComponent(name)+"&format=image&version=art_crop":"";saveLife();renderLife();}
 L$("lSheet").addEventListener("click",e=>{const S=L$("lSheet"),i=+S.dataset.i,p=LIFE.players[i];if(e.target===S){S.hidden=true;return;}
   const b=e.target.closest("button");if(!b)return;
   if(b.dataset.x==="close"){S.hidden=true;return;}
   if(b.dataset.x==="noart"){p.art="";p.cmdName="";saveLife();renderLife();openSheet(i);return;}
-  if(b.dataset.c!=null){const j=+b.dataset.c,d=+b.dataset.d,v=p.cmd[j]||0;if(v+d<0)return;p.cmd[j]=v+d;changeLife(i,-d);openSheet(i);return;}
-  if(b.dataset.p){p.poison=Math.max(0,p.poison+(+b.dataset.d));saveLife();paintSeat(i);openSheet(i);return;}
   if(b.dataset.col){p.color=b.dataset.col;saveLife();renderLife();openSheet(i);return;}
   if(b.dataset.deck){const d=DECKS.list[b.dataset.deck];const c=(d.cmd||[])[0];if(c){p.name=p.name.startsWith("Player ")?d.name:p.name;setCmdArt(i,front(c));openSheet(i);}}});
 L$("lSheet").addEventListener("change",e=>{const i=+L$("lSheet").dataset.i,p=LIFE.players[i];
   if(e.target.id==="lsName"){p.name=e.target.value.trim()||("Player "+(i+1));saveLife();renderLife();}
   if(e.target.id==="lsCmd"){setCmdArt(i,e.target.value.trim());openSheet(i);}});
+(function(){const D=document.createElement("div");D.className="lsheet ldmg";D.id="lDmg";D.hidden=true;L$("life").appendChild(D);
+  D.addEventListener("click",e=>{if(e.target===D){D.hidden=true;return;}const b=e.target.closest("button");if(!b)return;
+    if(b.dataset.x==="close"){D.hidden=true;return;}
+    if(b.dataset.mode){openDmg(b.dataset.mode);return;}
+    if(b.dataset.att!=null){openDmg("cmd",+b.dataset.att);return;}
+    if(b.dataset.def!=null){const k=+b.dataset.def,d=+b.dataset.d,q=LIFE.players[k],A=LIFE.att,v=q.cmd[A]||0;if(v+d<0)return;q.cmd[A]=v+d;if(!q.cmd[A])delete q.cmd[A];changeLife(k,-d);openDmg();return;}
+    if(b.dataset.pz!=null){const k=+b.dataset.pz,q=LIFE.players[k];q.poison=Math.max(0,q.poison+(+b.dataset.d));saveLife();paintSeat(k);openDmg();return;}});})();
 /* game menu */
 let lifeRoll="";
 function openMenu(){const M=L$("lMenu");L$("lSheet").hidden=true;
@@ -98,6 +108,7 @@ function openMenu(){const M=L$("lMenu");L$("lSheet").hidden=true;
     '<p class="lslbl">Players</p><div class="lseg">'+[2,3,4,5,6].map(n=>'<button type="button" data-n="'+n+'" aria-pressed="'+(LIFE.n===n)+'">'+n+'</button>').join("")+'</div>'+
     '<p class="lslbl">Starting life</p><div class="lseg">'+[20,25,30,40].map(n=>'<button type="button" data-s="'+n+'" aria-pressed="'+(LIFE.start===n)+'">'+n+'</button>').join("")+'</div>'+
     (LIFE.n===2?'':'<p class="lslbl">Layout</p><div class="lseg"><button type="button" data-o="table" aria-pressed="'+(LIFE.orient==="table")+'">Around the table</button><button type="button" data-o="upright" aria-pressed="'+(LIFE.orient==="upright")+'">All facing me</button></div>')+
+    '<div class="lacts"><button type="button" class="btn-acc" data-m="dmg">Commander damage and poison</button></div>'+
     '<div class="lacts"><button type="button" data-m="first">Random first player</button><button type="button" data-m="d20">Roll d20</button><button type="button" data-m="d6">Roll d6</button><button type="button" data-m="coin">Flip a coin</button></div>'+
     (lifeRoll?'<p class="lroll" role="status">'+esc(lifeRoll)+'</p>':'')+
     '<div class="lacts"><button type="button" class="btn-acc" data-m="restart">Restart game</button><button type="button" data-m="exit">Exit</button></div></div>';
@@ -109,6 +120,7 @@ L$("lMenu").addEventListener("click",async e=>{const M=L$("lMenu");if(e.target==
   if(b.dataset.o){LIFE.orient=b.dataset.o;saveLife();renderLife();openMenu();return;}
   const m=b.dataset.m;const rnd=k=>1+Math.floor((crypto.getRandomValues(new Uint32Array(1))[0]/4294967296)*k);
   if(m==="hide")M.hidden=true;
+  if(m==="dmg"){openDmg();return;}
   if(m==="first"){LIFE.first=rnd(LIFE.n)-1;saveLife();renderLife();lifeRoll=LIFE.players[LIFE.first].name+" goes first.";M.hidden=true;
     const el=L$("lGrid").querySelector('.lseat[data-i="'+LIFE.first+'"]');if(el){el.classList.add("pick");setTimeout(()=>el.classList.remove("pick"),1600);}}
   if(m==="d20"){lifeRoll="d20: "+rnd(20);openMenu();}
@@ -119,5 +131,5 @@ L$("lMenu").addEventListener("click",async e=>{const M=L$("lMenu");if(e.target==
   if(m==="exit")closeLife();});
 document.getElementById("playOpen").addEventListener("click",openLife);
 document.addEventListener("click",e=>{if(e.target.closest('[data-act="play"]'))openLife();});
-document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!L$("life").hidden){if(!L$("lSheet").hidden)L$("lSheet").hidden=true;else if(!L$("lMenu").hidden)L$("lMenu").hidden=true;else closeLife();}});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!L$("life").hidden){if(!L$("lDmg").hidden)L$("lDmg").hidden=true;else if(!L$("lSheet").hidden)L$("lSheet").hidden=true;else if(!L$("lMenu").hidden)L$("lMenu").hidden=true;else closeLife();}});
 if(location.hash==="#play")setTimeout(openLife,0);
