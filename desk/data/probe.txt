@@ -58,9 +58,9 @@ otag:mass-land-denial 106
 otag:lifegain 2538
 otag:finisher Your query didn’t match any cards. Adjust your search terms or refer to the synt
 otag:wincon Your query didn’t match any cards. Adjust your search terms or refer to the synt
-otag:gives-haste 622
-otag:cost-reducer 304
-otag:cost-reduction Your query didn’t match any cards. Adjust your search terms or refer to the synt
-otag:burn 2950
-is:gamechanger 53
+otag:gives-haste You are being rate-limited, try again after 60 seconds. DO NOT IGNORE THIS WARNI
+otag:cost-reducer You are being rate-limited, try again after 60 seconds. DO NOT IGNORE THIS WARNI
+otag:cost-reduction You are being rate-limited, try again after 60 seconds. DO NOT IGNORE THIS WARNI
+otag:burn You are being rate-limited, try again after 60 seconds. DO NOT IGNORE THIS WARNI
+is:gamechanger None
 {"header":"Combos Used In The Ur-Dragon (1826 Combos)","panels":{"articles":[{"alt":"Article","date":"Nov 9, 2026","href":"https://edhrec.com/articles/the-top-10-most-played-kaldheim-cards/","value":"The Top 10 Most-Played Kaldheim Cards","author":{"avatar":"https://secure.gravatar.com/avatar/63fcc0f6ede62867e81439d13924acdd31be2a370fc4ffa6eace6e3961193586?s=96&d=mm&r=g","id":149,"link":"https://edhrec.com/articles/author/nick-price/","name":"Nick Price"},"excerpt":"Which Kaldheim cards see the most Commander play? Nick Price counts down the top 10, from The World Tree combo to Goldspan Dragon.","media":"https://cloudflare.edhrec.com/articles/wp-content/uploads/2026/05/khm-221-koma-cosmos-serpent.jpg"},{"alt":"Article","date":"Sep 21, 2026","href":"https://edhrec.com/articles/are-kindred-decks-your-commander-comfort-zone/","value":"Are Kindred Decks Your Commander Comfort Zone?","author":{"avatar":"https://secure.gravatar.com/avatar/8e0c9655ef35e1ddcb82ef10543f4897b9e1f84c20fd6385a03f0235b9c1e914?s=96&d=mm&r=g","id":168,"link":"https://edhrec.com/articles/author/cashinds/","name":"Cas Hinds"},"excerpt":"Kindred decks are easy to build and pilot, which might make them a comfort zone worth leaving: a case for breaking out and trying new things.","media":"https://cloudflare.edhrec.com/articles/wp-content/uploads/2026/09/som-119-ezuri-renegade-leader.jpg"}]},"description":"","container":{"breadcrumb":[{"/combos":"Combos"},{"/combos/the-ur-dragon":"The Ur-Dragon"}],"description":n
