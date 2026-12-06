@@ -34,11 +34,14 @@ function renderLife(){const G=L$("lGrid"),T=LIFE_SEATS[LIFE.n],table=LIFE.orient
       '<div class="lchips"></div></div>';
     G.appendChild(el);paintSeat(i);});
   L$("life").classList.toggle("upright",!table);}
+/* seat footer: one pill per commander that has hit this player, in that player's colour, and one for poison. Nothing yet: a quiet "Damage" button. */
 function paintSeat(i){const p=LIFE.players[i],el=L$("lGrid").querySelector('.lseat[data-i="'+i+'"]');if(!el)return;
   el.querySelector(".llife b").textContent=p.life;el.classList.toggle("dead",isDead(p));
-  const cmdTot=Object.values(p.cmd).reduce((a,v)=>a+v,0),cmdMax=Math.max(0,...Object.values(p.cmd));
-  el.querySelector(".lchips").innerHTML='<button type="button" data-sheet="'+i+'" class="'+(p.poison?"on":"")+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c3 4 6 7 6 11a6 6 0 0 1-12 0c0-4 3-7 6-11z"/></svg>'+p.poison+'</button>'+
-    '<button type="button" data-sheet="'+i+'" class="'+(cmdTot?"on":"")+(cmdMax>=15?" warn":"")+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M15 5h4v4M9 15l-4 4M5 15l4 4"/></svg>'+cmdMax+'</button>';}
+  const hits=Object.keys(p.cmd).map(Number).filter(j=>p.cmd[j]>0&&LIFE.players[j]);
+  el.querySelector(".lchips").innerHTML=(hits.length||p.poison)?
+    hits.map(j=>{const o=LIFE.players[j],v=p.cmd[j];return '<button type="button" data-sheet="'+i+'" class="cdp'+(v>=15?" warn":"")+'" style="--oc:'+esc(o.color)+'" aria-label="'+v+' commander damage from '+esc(o.name)+'"><i></i>'+v+'</button>';}).join("")+
+    (p.poison?'<button type="button" data-sheet="'+i+'" class="cdp pois'+(p.poison>=7?" warn":"")+'" aria-label="'+p.poison+' poison counters"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c3 4 6 7 6 11a6 6 0 0 1-12 0c0-4 3-7 6-11z"/></svg>'+p.poison+'</button>':'')
+    :'<button type="button" data-sheet="'+i+'" class="cdp none">Damage</button>';}
 /* life changes: tap = 1, hold = 10 every half second; a bubble sums the recent change */
 const lifeDelta={};
 function changeLife(i,d){const p=LIFE.players[i];p.life+=d;saveLife();paintSeat(i);
@@ -53,18 +56,28 @@ L$("lGrid").addEventListener("pointerdown",e=>{const z=e.target.closest(".lzone"
 L$("lGrid").addEventListener("click",e=>{const b=e.target.closest("[data-sheet]");if(b)openSheet(+b.dataset.sheet);});
 L$("lGrid").addEventListener("contextmenu",e=>e.preventDefault());
 /* per-player sheet: commander damage from each opponent, poison, name, colour, commander art */
+/* damage sheet: one card per opponent, in their colour, with a bar to 21; poison with a bar to 10. Opens facing the player who tapped. */
 function openSheet(i){const p=LIFE.players[i],S=L$("lSheet");L$("lMenu").hidden=true;
   const opp=LIFE.players.map((o,j)=>j).filter(j=>j!==i);
   const decks=Object.keys(DECKS.list).filter(id=>(DECKS.list[id].cmd||[]).length);
-  S.innerHTML='<div class="lsbox" style="--pc:'+esc(p.color)+'"><div class="lshead"><b>'+esc(p.name)+'</b><button type="button" class="ghostbtn" data-x="close">Done</button></div>'+
-    '<p class="lslbl">Commander damage taken <small>21 from one commander is lethal. Changes life too.</small></p>'+
-    opp.map(j=>{const o=LIFE.players[j],v=p.cmd[j]||0;return '<div class="lsrow'+(v>=21?" lethal":"")+'"><span class="dot" style="background:'+esc(o.color)+'"></span><span class="who">'+esc(o.name)+(o.cmdName?'<small>'+esc(o.cmdName)+'</small>':'')+'</span><span class="qctl"><button type="button" data-c="'+j+'" data-d="-1" aria-label="One less from '+esc(o.name)+'">−</button><b>'+v+'</b><button type="button" data-c="'+j+'" data-d="1" aria-label="One more from '+esc(o.name)+'">+</button></span></div>';}).join("")+
-    '<div class="lsrow'+(p.poison>=10?" lethal":"")+'"><span class="dot pois"></span><span class="who">Poison counters<small>10 is lethal</small></span><span class="qctl"><button type="button" data-p="-1" aria-label="One less poison">−</button><b>'+p.poison+'</b><button type="button" data-p="1" aria-label="One more poison">+</button></span></div>'+
-    '<p class="lslbl">Player</p><label class="lsfield">Name<input id="lsName" value="'+esc(p.name)+'" maxlength="24" autocomplete="off"></label>'+
+  const card=(cls,style,title,sub,v,max,attrs,lbl)=>'<div class="cdcard'+cls+(v>=max?" lethal":"")+'" style="'+style+'"><div class="cdtop"><b>'+title+'</b><small>'+sub+'</small></div>'+
+    '<div class="cdrow"><div class="cdnum">'+v+'<span>/'+max+'</span></div>'+
+    '<div class="cdbtns"><button type="button" '+attrs+' data-d="-1" aria-label="One less '+lbl+'">−</button><button type="button" '+attrs+' data-d="1" aria-label="One more '+lbl+'">+</button></div></div>'+
+    '<div class="cdbar"><i style="width:'+Math.min(100,v/max*100)+'%"></i></div>'+(v>=max?'<em>Out</em>':'')+'</div>';
+  const open=S.dataset.player==="1"&&S.dataset.i===String(i);
+  S.innerHTML='<div class="lsbox cdbox" style="--pc:'+esc(p.color)+'"><div class="lshead"><b>'+esc(p.name)+'</b><button type="button" class="ghostbtn" data-x="close">Done</button></div>'+
+    '<p class="cdhelp">Damage <b>you took</b> from each commander. Each point also takes 1 life. 21 from one commander, or 10 poison, and you are out.</p>'+
+    '<div class="cdgrid">'+opp.map(j=>{const o=LIFE.players[j];return card("","--oc:"+esc(o.color),esc(o.name),o.cmdName?esc(o.cmdName):"their commander",p.cmd[j]||0,21,'data-c="'+j+'"',"damage from "+esc(o.name));}).join("")+
+    card(" pois","--oc:#7bc47f","Poison","from any source",p.poison,10,'data-p="1"',"poison counter")+'</div>'+
+    '<details class="lsplayer"'+(open?" open":"")+'><summary>Name, colour and commander</summary>'+
+    '<label class="lsfield">Name<input id="lsName" value="'+esc(p.name)+'" maxlength="24" autocomplete="off"></label>'+
     '<div class="lscolors" role="group" aria-label="Colour">'+LIFE_COLORS.map(c=>'<button type="button" data-col="'+c+'" style="background:'+c+'" aria-pressed="'+(c===p.color)+'" aria-label="Colour '+c+'"></button>').join("")+'</div>'+
     '<label class="lsfield">Commander<input id="lsCmd" value="'+esc(p.cmdName)+'" placeholder="Type a commander for the background" autocomplete="off"></label>'+
     (decks.length?'<div class="lsdecks">'+decks.map(id=>'<button type="button" data-deck="'+esc(id)+'">'+esc(DECKS.list[id].name)+'</button>').join("")+'</div>':'')+
-    (p.art?'<button type="button" class="ghostbtn" data-x="noart">Remove background</button>':'')+'</div>';
+    (p.art?'<button type="button" class="ghostbtn" data-x="noart">Remove background</button>':'')+'</details></div>';
+  const seat=L$("lGrid").querySelector('.lseat[data-i="'+i+'"]'),rot=LIFE.orient==="table"||LIFE.n===2?+(seat&&seat.dataset.rot||0):0;
+  S.style.setProperty("--sr",rot+"deg");S.classList.toggle("side",Math.abs(rot)===90);
+  S.querySelector("details").addEventListener("toggle",e=>{S.dataset.player=e.target.open?"1":"";});
   S.hidden=false;S.dataset.i=i;}
 function setCmdArt(i,name){const p=LIFE.players[i];p.cmdName=name;p.art=name?"https://api.scryfall.com/cards/named?fuzzy="+encodeURIComponent(name)+"&format=image&version=art_crop":"";saveLife();renderLife();}
 L$("lSheet").addEventListener("click",e=>{const S=L$("lSheet"),i=+S.dataset.i,p=LIFE.players[i];if(e.target===S){S.hidden=true;return;}
@@ -72,7 +85,7 @@ L$("lSheet").addEventListener("click",e=>{const S=L$("lSheet"),i=+S.dataset.i,p=
   if(b.dataset.x==="close"){S.hidden=true;return;}
   if(b.dataset.x==="noart"){p.art="";p.cmdName="";saveLife();renderLife();openSheet(i);return;}
   if(b.dataset.c!=null){const j=+b.dataset.c,d=+b.dataset.d,v=p.cmd[j]||0;if(v+d<0)return;p.cmd[j]=v+d;changeLife(i,-d);openSheet(i);return;}
-  if(b.dataset.p){p.poison=Math.max(0,p.poison+(+b.dataset.p));saveLife();paintSeat(i);openSheet(i);return;}
+  if(b.dataset.p){p.poison=Math.max(0,p.poison+(+b.dataset.d));saveLife();paintSeat(i);openSheet(i);return;}
   if(b.dataset.col){p.color=b.dataset.col;saveLife();renderLife();openSheet(i);return;}
   if(b.dataset.deck){const d=DECKS.list[b.dataset.deck];const c=(d.cmd||[])[0];if(c){p.name=p.name.startsWith("Player ")?d.name:p.name;setCmdArt(i,front(c));openSheet(i);}}});
 L$("lSheet").addEventListener("change",e=>{const i=+L$("lSheet").dataset.i,p=LIFE.players[i];

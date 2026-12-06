@@ -222,3 +222,35 @@ textarea{border-radius:var(--r-sm)}
 /* life counter: armed restart, and app windows above the full-screen counter */
 .lacts .arm{background:var(--accent)!important;color:var(--accent-ink)!important;border-color:var(--accent)!important}
 html.lifeon #confirmModal{z-index:300}
+
+/* life counter: damage pills on the seat, damage sheet with one card per opponent */
+.lchips .cdp{height:auto;min-height:0;display:inline-flex;align-items:center;gap:6px;padding:6px 12px 6px 7px;border:0;border-radius:999px;background:rgba(0,0,0,.22);color:inherit;font:600 min(6.5cqh,4.5cqw)/1 var(--fb);opacity:1}
+.lchips .cdp i{width:1.1em;height:1.1em;border-radius:50%;background:var(--oc);box-shadow:0 0 0 2px rgba(255,255,255,.7)}
+.lchips .cdp.pois{padding-left:10px}
+.lchips .cdp.warn{background:#111;color:#fff}
+.lchips .cdp.none{padding:6px 14px;background:rgba(0,0,0,.12);font-weight:500;opacity:.7}
+.lsheet .lsbox{transform:rotate(var(--sr,0deg))}
+.lsheet.side .lsbox{position:absolute;left:50%;top:50%;width:min(440px,calc(100dvh - 32px));max-height:calc(100vw - 32px);transform:translate(-50%,-50%) rotate(var(--sr))}
+.cdhelp{font-size:var(--t2);color:var(--muted);line-height:1.4;margin:0 0 12px}
+.cdhelp b{color:var(--ink);font-weight:600}
+.cdgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:6px}
+.cdcard{position:relative;background:var(--oc);color:#13181b;border-radius:22px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.cdcard.pois{background:#7bc47f}
+.cdtop b{display:block;font-size:var(--t3);font-weight:600;letter-spacing:-.01em;overflow-wrap:anywhere}
+.cdtop small{display:block;font-size:var(--t1);opacity:.7}
+.cdnum{font:300 var(--n1)/1 var(--fd);letter-spacing:-.045em;font-variant-numeric:tabular-nums}
+.cdnum span{font-size:.4em;font-weight:400;opacity:.6;margin-left:2px;letter-spacing:0}
+.cdbar{height:6px;border-radius:3px;background:rgba(0,0,0,.14);overflow:hidden}
+.cdbar i{display:block;height:100%;background:#13181b;border-radius:3px}
+.cdrow{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.cdbtns{display:flex;gap:6px}
+.cdbtns button{width:44px;height:44px;min-height:0;padding:0;border:0!important;border-radius:999px;background:rgba(255,255,255,.55)!important;color:#13181b!important;font-size:24px;font-weight:400}
+.cdbtns button:last-child{background:#13181b!important;color:#fff!important}
+.cdcard.lethal{background:#13181b;color:#fff}.cdcard.lethal .cdbar{background:rgba(255,255,255,.2)}.cdcard.lethal .cdbar i{background:var(--oc,#c8452f)}
+.cdcard.lethal .cdbtns button{background:rgba(255,255,255,.15)!important;color:#fff!important}
+.cdcard em{position:absolute;top:12px;right:12px;font-style:normal;font-size:var(--t1);font-weight:600;background:var(--accent);color:#111;border-radius:999px;padding:3px 8px}
+.lsplayer{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
+.lsplayer summary{cursor:pointer;font-size:var(--t3);font-weight:500;list-style:none;display:flex;justify-content:space-between}
+.lsplayer summary::after{content:"+";color:var(--muted)}
+.lsplayer[open] summary::after{content:"−"}
+.lsplayer summary::-webkit-details-marker{display:none}
