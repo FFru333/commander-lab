@@ -1,14 +1,14 @@
 Estimating resolution as 224
 Estimating resolution as 224
-{"feed":0,"psm3":{"ms":198,"lines":[]},"psm6":{"ms":640,"lines":["Is | BA AA be","[4 f / 4 7) 14","7 A 7 i)","4 i JR 3 i","lpr 5 1) i Fi"]},"psm11":{"ms":144,"lines":["1 \\","J)","dl","71",":"]},"slide":{"ms":350,"out":[[259,"",0],[299,"",0],[339,"",0],[379,"",0],[419,"",0],[459,"",0]]}}
+{"feed":0,"psm3":{"ms":108,"lines":[]},"psm6":{"ms":521,"lines":["Is | BA AA be","[4 f / 4 7) 14","7 A 7 i)","4 i JR 3 i","lpr 5 1) i Fi"]},"psm11":{"ms":112,"lines":["1 \\","J)","dl","71",":"]},"slide":{"ms":273,"out":[[259,"",0],[299,"",0],[339,"",0],[379,"",0],[419,"",0],[459,"",0]]}}
 Estimating resolution as 525
 Estimating resolution as 525
-{"feed":1,"psm3":{"ms":64,"lines":[]},"psm6":{"ms":157,"lines":["L | & af ;","i oe Ue gh 7 E:"]},"psm11":{"ms":155,"lines":["I","{4","|","- fe","\"8"]},"slide":{"ms":580,"out":[[259,"",0],[299,"",0],[339,"1 mina",20],[379,"AR sR a |",38],[419,"{ER BAN,",35],[459,"il aie a ~~ a:",14]]}}
+{"feed":1,"psm3":{"ms":46,"lines":[]},"psm6":{"ms":124,"lines":["L | & af ;","i oe Ue gh 7 E:"]},"psm11":{"ms":124,"lines":["I","{4","|","- fe","\"8"]},"slide":{"ms":464,"out":[[259,"",0],[299,"",0],[339,"1 mina",20],[379,"AR sR a |",38],[419,"{ER BAN,",35],[459,"il aie a ~~ a:",14]]}}
 Estimating resolution as 136
 Error in boxClipToRectangle: box outside rectangle
 Error in pixScanForForeground: invalid box
 Estimating resolution as 136
-{"feed":2,"psm3":{"ms":75,"lines":[]},"psm6":{"ms":436,"lines":["it 7 VO ——","A Ky 0 py","od eR LX Lo","| RY ol","1.1 HNN ag"]},"psm11":{"ms":219,"lines":["i","}","Re","“a","="]},"slide":{"ms":522,"out":[[259,"",0],[299,"FS Fem, | 7",21],[339,"{| IP Fe ws",25],[379,"IS \\. $a |",31],[419,"",0],[459,"",0]]}}
+{"feed":2,"psm3":{"ms":56,"lines":[]},"psm6":{"ms":360,"lines":["it 7 VO ——","A Ky 0 py","od eR LX Lo","| RY ol","1.1 HNN ag"]},"psm11":{"ms":177,"lines":["i","}","Re","“a","="]},"slide":{"ms":429,"out":[[259,"",0],[299,"FS Fem, | 7",21],[339,"{| IP Fe ws",25],[379,"IS \\. $a |",31],[419,"",0],[459,"",0]]}}
 Estimating resolution as 475
 Estimating resolution as 475
-{"feed":3,"psm3":{"ms":60,"lines":[]},"psm6":{"ms":106,"lines":["Nl — —"]},"psm11":{"ms":72,"lines":["WN","|"]},"slide":{"ms":533,"out":[[259,"",0],[299,"(1 ==",21],[339,"BRE oa |",39],[379,"",0],[419,"i SE",14],[459,"i —— ——",16]]}}
+{"feed":3,"psm3":{"ms":43,"lines":[]},"psm6":{"ms":83,"lines":["Nl — —"]},"psm11":{"ms":56,"lines":["WN","|"]},"slide":{"ms":417,"out":[[259,"",0],[299,"(1 ==",21],[339,"BRE oa |",39],[379,"",0],[419,"i SE",14],[459,"i —— ——",16]]}}
