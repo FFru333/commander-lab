@@ -322,3 +322,17 @@ html.lifeon #confirmModal{z-index:300}
 .mverdict{margin:0;padding:12px 14px;border-radius:16px;background:var(--head);font-size:var(--t3)}.mverdict.warn{background:var(--proxy);color:#111}
 .mscry{align-self:flex-start;text-decoration:none}
 .mtier,.mcyc{overflow:hidden}
+
+.mcolg+.mcolg{margin-top:10px}
+.mcolg h5{display:flex;align-items:center;gap:8px;margin:0 0 6px;font-size:var(--t2);font-weight:500;color:var(--muted)}
+.mcolg h5 em{font-style:normal;margin-left:auto}
+.mcolh{display:inline-flex;align-items:center;gap:8px}
+
+.mlist{display:flex;flex-direction:column;gap:4px}
+.mrow{display:flex;align-items:center;gap:10px;min-height:52px;padding:8px 10px 8px 14px;border:0!important;border-radius:16px;background:var(--head)!important;color:var(--ink)!important;text-align:left}
+.mrn{display:flex;flex-direction:column;gap:1px;min-width:0;flex:1}.mrn b{font-size:var(--t3);font-weight:600;letter-spacing:-.015em;overflow-wrap:anywhere}.mrn small{font-size:var(--t1);color:var(--muted)}
+.mcolg h5{margin-top:4px}
+.mcrow{display:grid;grid-template-columns:92px minmax(0,1fr);gap:8px;align-items:start;padding:8px 0;border-top:1px solid var(--line)}
+.mcrow:first-child{border-top:0;padding-top:0}
+.mcl{display:flex;flex-direction:column;gap:4px;font-size:var(--t1);color:var(--muted);padding-top:4px}
+.mchips.r{grid-template-columns:repeat(auto-fill,minmax(58px,1fr))}

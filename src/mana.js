@@ -31,7 +31,7 @@ const LAND_TIERS=[["S+","The best there is","Untapped, no drawback"],["S","Top",
 const RAMP_TIERS=[["S","1 mana or free","The fastest acceleration"],["A","2 mana","Signets, talismans, 2-mana land search"],["B","3 mana","Slower rocks, Cultivate and friends"],["C","4 mana or more","Big and slow"]];
 const LAND_INFO=new Map();LAND_CYCLES.forEach(([t,c,fx,ls])=>ls.forEach(([n,col])=>LAND_INFO.set(norm(n),{tier:t,cycle:c,fx,col})));
 const BASIC_RX=/^(Snow-Covered )?(Plains|Island|Swamp|Mountain|Forest|Wastes)$/;
-const MANA={tab:"mine",kind:"lands",deck:"all",only:"all",busy:false,asked:new Set()};
+const MANA={tab:"mine",kind:"lands",deck:"all",only:"all",group:"cycle",busy:false,asked:new Set()};
 let COPIES=lsGet(NS+"-copies")||{};
 const MPIP={W:"#f3ecd2",U:"#7fb2e5",B:"#3b3833",R:"#e8714f",G:"#6fae74",C:"#c9c6bf"};
 const MST={have:["Owned","own"],proxy:["Proxy","proxy"],buy:["To buy","buy"],u:["Not marked","none"],none:["Not in your decks","none"]};
@@ -56,6 +56,14 @@ function manaRows(){const R=collRecords(),out=[];R.forEach(r=>{const decks=MANA.
   const m=cardMeta(r.name)||{},c=mCard(r.name),info=LAND_INFO.get(norm(r.name));const land=info||BASIC_RX.test(r.name)||m.land||(c&&/\bLand\b/.test((c.tl||"").split(" // ")[0]));
   const status=decks.reduce((s,d)=>PRI[d.status]>PRI[s]?d.status:s,"u");
   out.push({name:r.name,rec:r,decks,status,land:!!land,info,price:r.price,c,ramp:land?null:rampKind(c),red:!land&&isReducer(c),cmc:c?c.cmc:(m.cmc||0)});});return out;}
+/* colour groups: most colours first, then in WUBRG order */
+const CNAME5={W:"White",U:"Blue",B:"Black",R:"Red",G:"Green",C:"Colourless"};
+const colKey=col=>{const s=[...new Set(String(col||"C").toUpperCase().split(""))].filter(x=>"WUBRGC".includes(x));const k="WUBRG".split("").filter(x=>s.includes(x)).join("");return k||"C";};
+const colRank=k=>k==="C"?99:(6-k.length)*10+"WUBRG".indexOf(k[0])+("WUBRG".indexOf(k[1]||"W")+1)/10;
+const colLabel=k=>k==="C"?"Colourless":k.length===5?"All colours":k.split("").map(x=>CNAME5[x]).join(" · ");
+function byColour(items,colOf,tile){const G=new Map();items.forEach(it=>{const k=colKey(colOf(it));if(!G.has(k))G.set(k,[]);G.get(k).push(it);});
+  return [...G.entries()].sort((a,b)=>colRank(a[0])-colRank(b[0])).map(([k,xs])=>'<div class="mcolg"><h5>'+pipsHTML(k==="C"?"C":k)+'<span>'+colLabel(k)+'</span><em>'+xs.length+'</em></h5><div class="mlist">'+xs.map(tile).join("")+'</div></div>').join("");}
+function manaRow(r){const s=MST[r.status]||MST.u;return '<button type="button" class="mrow" data-mcard="'+esc(r.name)+'"><span class="mrn"><b>'+esc(r.name)+'</b><small>'+esc(r.info?r.info.cycle:(BASIC_RX.test(r.name)?"Basic":"Land"))+(r.decks.length>1?' · '+r.decks.length+' decks':'')+'</small></span><i class="mst '+s[1]+'">'+s[0]+'</i></button>';}
 const pipsHTML=col=>'<span class="mpips">'+String(col||"").split("").map(ch=>'<i style="background:'+(MPIP[ch]||MPIP.C)+'"></i>').join("")+'</span>';
 const colOfCard=r=>r.info?r.info.col:BASIC_RX.test(r.name)?({Plains:"W",Island:"U",Swamp:"B",Mountain:"R",Forest:"G",Wastes:"C"})[r.name.replace("Snow-Covered ","")]:r.c&&r.c.pm&&r.c.pm.length?r.c.pm.filter(x=>"WUBRGC".includes(x)).join(""):"C";
 function renderMana(){const B=document.getElementById("manaBody");if(!B)return;const ids=Object.keys(DECKS.list);
@@ -72,7 +80,7 @@ function renderMana(){const B=document.getElementById("manaBody");if(!B)return;c
   const tierOf=r=>MANA.kind==="lands"?(r.info?r.info.tier:BASIC_RX.test(r.name)?"Z":"U"):(r.cmc<=1?"S":r.cmc<=2?"A":r.cmc<=3?"B":"C");
   const T=(MANA.kind==="lands"?LAND_TIERS:RAMP_TIERS).map(([k,name,sub])=>{const cs=list.filter(r=>tierOf(r)===k).sort((a,b)=>a.name.localeCompare(b.name));if(!cs.length&&k==="U")return "";
     return '<section class="mtier"><header><span class="mbadge t'+k.replace("+","p")+'">'+(k==="Z"?"·":k==="U"?"?":k)+'</span><div><b>'+name+'</b><small>'+sub+'</small></div><em>'+(cs.length?cs.length+(cs.length===1?" card":" cards"):"")+'</em></header>'+
-      (cs.length?'<div class="mgrid">'+cs.map(r=>manaTile(r)).join("")+'</div>':'<p class="mnone">None in '+(MANA.deck==="all"?"your decks":"this deck")+'.</p>')+'</section>';}).join("");
+      (cs.length?(MANA.kind==="lands"?byColour(cs,colOfCard,r=>manaRow(r)):'<div class="mgrid">'+cs.map(r=>manaTile(r)).join("")+'</div>'):'<p class="mnone">None in '+(MANA.deck==="all"?"your decks":"this deck")+'.</p>')+'</section>';}).join("");
   let red="";if(MANA.kind==="ramp"){const rs=rows.filter(r=>r.red);
     red='<section class="mtier"><header><span class="mbadge tU">−</span><div><b>Cost reducers</b><small>Theme cards that make spells cheaper, deck by deck</small></div><em>'+(rs.length?rs.length+(rs.length===1?" card":" cards"):"")+'</em></header>'+
       (rs.length?'<div class="mgrid">'+rs.sort((a,b)=>a.name.localeCompare(b.name)).map(r=>manaTile(r,r.decks.map(d=>d.name).join(", "))).join("")+'</div>':'<p class="mnone">None found.</p>')+'</section>';}
@@ -83,12 +91,21 @@ function manaTile(r,sub){const s=MST[r.status]||MST.u,col=colOfCard(r);
 function renderLandMap(rows){const mine=new Map(rows.filter(r=>r.land).map(r=>[norm(r.name),r]));const all=LAND_CYCLES.flatMap(c=>c[3]);
   const stOf=n=>{const r=mine.get(norm(n));return r?r.status:"none";};
   const sums='<div class="msums four">'+[["In your decks, of "+all.length,all.filter(l=>mine.has(norm(l[0]))).length,"all"],["Owned",all.filter(l=>stOf(l[0])==="have").length,"own"],["Proxy",all.filter(l=>stOf(l[0])==="proxy").length,"proxy"],["To buy",all.filter(l=>stOf(l[0])==="buy").length,"buy"]].map(([l,n,c])=>'<div class="msum '+c+'"><span>'+l+'</span><b>'+n+'</b></div>').join("")+'</div>';
-  const filt='<div class="mseg">'+[["all","All lands"],["missing","Not owned"]].map(([k,l])=>'<button type="button" data-monly="'+k+'" aria-pressed="'+(MANA.only===k)+'">'+l+'</button>').join("")+'</div>';
+  const filt='<div class="mseg">'+[["all","All lands"],["missing","Not owned"]].map(([k,l])=>'<button type="button" data-monly="'+k+'" aria-pressed="'+(MANA.only===k)+'">'+l+'</button>').join("")+'</div>'+
+    '<div class="mseg">'+[["cycle","By cycle"],["colour","By colours"]].map(([k,l])=>'<button type="button" data-mgroup="'+k+'" aria-pressed="'+(MANA.group===k)+'">'+l+'</button>').join("")+'</div>';
+  const chip=(l,label)=>{const s=stOf(l[0]),dim=MANA.only==="missing"&&s==="have";return '<button type="button" data-mcard="'+esc(l[0])+'" class="mchip '+(MST[s]||MST.none)[1]+(dim?" dim":"")+'" aria-label="'+esc(l[0])+', '+(MST[s]||MST.none)[0]+'">'+pipsHTML(l[1])+'<span>'+esc(label)+'</span></button>';};
+  const shortName=n=>n.replace(/^Temple of /,"").replace(/ (Triome|Guildgate|Pathway)$/,"").split(/[ ,]/)[0];
+  if(MANA.group==="colour"){const T2=LAND_TIERS.filter(t=>"S+ S A B C".split(" ").includes(t[0])).map(([k,name,sub])=>{const ls=LAND_CYCLES.filter(c=>c[0]===k).flatMap(c=>c[3].map(l=>[l[0],l[1],c[1]]));
+      const G=new Map();ls.forEach(l=>{const g=colKey(l[1]);if(!G.has(g))G.set(g,[]);G.get(g).push(l);});
+      return '<section class="mmap"><header><span class="mbadge t'+k.replace("+","p")+'">'+k+'</span><div><b>'+name+'</b><small>'+sub+'</small></div></header>'+
+        '<article class="mcyc">'+[...G.entries()].sort((a,b)=>colRank(a[0])-colRank(b[0])).map(([g,xs])=>
+          '<div class="mcrow"><span class="mcl">'+pipsHTML(g)+'<span>'+colLabel(g)+'</span></span><div class="mchips r">'+xs.map(l=>chip(l,shortName(l[0]))).join("")+'</div></div>').join("")+'</article></section>';}).join("");
+    return sums+filt+T2+'<div class="mlegend"><span><i class="own"></i>Owned</span><span><i class="proxy"></i>Proxy</span><span><i class="buy"></i>In a deck, to buy</span><span><i class="none"></i>Not in your decks</span></div><p class="note">Tap a square for its cycle, price and decks. Tiers are a rule of thumb for multicolour Commander.</p>';}
   const T=LAND_TIERS.filter(t=>"S+ S A B C".split(" ").includes(t[0])).map(([k,name,sub])=>'<section class="mmap"><header><span class="mbadge t'+k.replace("+","p")+'">'+k+'</span><div><b>'+name+'</b><small>'+sub+'</small></div></header>'+
     LAND_CYCLES.filter(c=>c[0]===k).map(([t,cn,fx,ls])=>{const own=ls.filter(l=>stOf(l[0])==="have").length,used=ls.filter(l=>mine.has(norm(l[0]))).length;
       const prices=ls.map(l=>(cardMeta(l[0])||{}).eur).filter(x=>x!=null);const pr=prices.length?'<span class="money">€'+Math.min(...prices).toFixed(0)+(prices.length>1?"–"+Math.max(...prices).toFixed(0):"")+'</span>':"";
       return '<article class="mcyc"><div class="mcychead"><b>'+cn+'</b><em>'+own+' owned · '+used+' in decks · '+ls.length+'</em></div><p>'+fx+(pr?' <span class="mpr">'+pr+'</span>':'')+'</p><div class="mchips">'+
-        ls.map(l=>{const s=stOf(l[0]),dim=MANA.only==="missing"&&s==="have";return '<button type="button" data-mcard="'+esc(l[0])+'" class="mchip '+(MST[s]||MST.none)[1]+(dim?" dim":"")+'" aria-label="'+esc(l[0])+', '+(MST[s]||MST.none)[0]+'">'+pipsHTML(l[1])+'<span>'+esc(l[0].replace(/^Temple of /,"").replace(/ (Triome|Guildgate|Pathway)$/,"").split(/[ ,]/)[0])+'</span></button>';}).join("")+'</div></article>';}).join("")+'</section>').join("");
+        ls.slice().sort((a,b)=>colRank(colKey(a[1]))-colRank(colKey(b[1]))).map(l=>chip(l,shortName(l[0]))).join("")+'</div></article>';}).join("")+'</section>').join("");
   const legend='<div class="mlegend"><span><i class="own"></i>Owned</span><span><i class="proxy"></i>Proxy</span><span><i class="buy"></i>In a deck, to buy</span><span><i class="none"></i>Not in your decks</span></div>';
   return sums+filt+T+legend+'<p class="note">Tiers are a rule of thumb for multicolour Commander. Prices: lowest to highest in the cycle, from Scryfall (Cardmarket trend).</p>';}
 /* card panel: picture, price, copies you own, every deck that plays it, what to proxy */
@@ -117,6 +134,7 @@ function manaExport(){const rows=manaRows(),L=[];const st=r=>(MST[r.status]||MST
     if(b.dataset.mkind){MANA.kind=b.dataset.mkind;renderMana();return;}
     if(b.dataset.mdeck){MANA.deck=b.dataset.mdeck;renderMana();return;}
     if(b.dataset.monly){MANA.only=b.dataset.monly;renderMana();return;}
+    if(b.dataset.mgroup){MANA.group=b.dataset.mgroup;renderMana();return;}
     if(b.dataset.mcard){openManaCard(b.dataset.mcard);return;}
     if(b.hasAttribute("data-mexport")){const t=manaExport();try{if(navigator.share&&matchMedia("(pointer:coarse)").matches){await navigator.share({title:"Mana base",text:t});return;}}catch(x){}
       try{await navigator.clipboard.writeText(t);b.textContent="Copied";setTimeout(()=>b.textContent="Export",1600);}catch(x){}}});
