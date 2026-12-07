@@ -73,9 +73,10 @@ const colOfCard=r=>r.info?r.info.col:BASIC_RX.test(r.name)?({Plains:"W",Island:"
 function renderMana(){const B=document.getElementById("manaBody");if(!B)return;const ids=Object.keys(DECKS.list);
   if(!ids.length){B.innerHTML='<p class="w-empty">Import a deck first: this screen reads the lands and ramp in your decks.</p>';return;}
   const rows=manaRows();manaEnsure(rows.map(r=>r.name).concat(MANA.tab==="map"?LAND_CYCLES.flatMap(x=>x[3].map(l=>l[0])):[]));
-  const tabs='<div class="mtabs"><div class="mseg">'+[["mine","My mana base"],["map","Land map"]].map(([k,l])=>'<button type="button" data-mtab="'+k+'" aria-pressed="'+(MANA.tab===k)+'">'+l+'</button>').join("")+'</div>'+
+  const tabs='<div class="mtabs"><div class="mseg">'+[["mine","My mana base"],["opt","Optimise"],["map","Land map"]].map(([k,l])=>'<button type="button" data-mtab="'+k+'" aria-pressed="'+(MANA.tab===k)+'">'+l+'</button>').join("")+'</div>'+
     '<button type="button" class="ghostbtn" data-mexport>Export</button></div>';
   if(MANA.tab==="map"){B.innerHTML=tabs+renderLandMap(rows);return;}
+  if(MANA.tab==="opt"){B.innerHTML=tabs+renderOpt();return;}
   const decks='<div class="mdecks">'+[["all","All decks"]].concat(ids.map(id=>[id,DECKS.list[id].name])).map(([k,l])=>'<button type="button" data-mdeck="'+esc(k)+'" aria-pressed="'+(MANA.deck===k)+'">'+esc(l)+'</button>').join("")+'</div>';
   const kinds='<div class="mseg">'+[["lands","Lands"],["ramp","Ramp"]].map(([k,l])=>'<button type="button" data-mkind="'+k+'" aria-pressed="'+(MANA.kind===k)+'">'+l+'</button>').join("")+'</div>';
   const list=MANA.kind==="lands"?rows.filter(r=>r.land):rows.filter(r=>r.ramp);
