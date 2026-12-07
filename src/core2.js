@@ -624,7 +624,7 @@ function buildPDF(L,pages,images){
   const push=x=>{const b=typeof x==="string"?enc.encode(x):x;parts.push(b);len+=b.length;};
   const pt=mm=>(mm*72/25.4).toFixed(3);const W=pt(L.W),H=pt(L.H);
   push("%PDF-1.4\n%\xE2\xE3\xCF\xD3\n");
-  const nImg=images.length,nPg=pages.length;const imgId=i=>3+i,pageId=i=>3+nImg+i*2,contId=i=>4+nImg+i*2;const total=2+nImg+nPg*2;
+  const nImg=images.length,nPg=pages.length;const imgId=i=>3+i,pageId=i=>3+nImg+i*2,contId=i=>4+nImg+i*2;const fontId=3+nImg+nPg*2;const total=fontId;
   const obj=(id,body)=>{offs[id]=len;push(id+" 0 obj\n");push(body);push("\nendobj\n");};
   obj(1,"<< /Type /Catalog /Pages 2 0 R >>");
   obj(2,"<< /Type /Pages /Count "+nPg+" /Kids ["+pages.map((p,i)=>pageId(i)+" 0 R").join(" ")+"] >>");
@@ -632,9 +632,13 @@ function buildPDF(L,pages,images){
   pages.forEach((p,i)=>{
     let cs="";p.cards.forEach(c=>{cs+="q "+pt(63)+" 0 0 "+pt(88)+" "+pt(c.x)+" "+pt(L.H-c.y-88)+" cm /Im"+c.img+" Do Q\n";});
     if(p.lines.length){cs+="0 0 0 RG "+pt(.2)+" w\n";p.lines.forEach(([x1,y1,x2,y2])=>{cs+=pt(x1)+" "+pt(L.H-y1)+" m "+pt(x2)+" "+pt(L.H-y2)+" l S\n";});}
+    if(p.label){const t=p.label.t.normalize("NFD").replace(/[^\x20-\x7e]/g,"").replace(/[\\()]/g,m=>"\\"+m);const fs=8,wmm=[...t].reduce((a,ch)=>a+(ch===" "||ch==="|"||ch==="."||ch==="i"||ch==="l"?.28:/[A-Z]/.test(ch)?.72:/[mwMW]/.test(ch)?.89:.56),0)*fs*25.4/72+4.4,hmm=4.6,bx=p.label.x,by=p.label.y;
+      cs+="0 0 0 RG "+pt(.25)+" w "+pt(bx)+" "+pt(L.H-by-hmm)+" "+pt(wmm)+" "+pt(hmm)+" re S\n";
+      cs+="BT /F1 "+fs+" Tf 0 0 0 rg "+pt(bx+2.2)+" "+pt(L.H-by-hmm+1.45)+" Td ("+t+") Tj ET\n";}
     const used=[...new Set(p.cards.map(c=>c.img))];
-    obj(pageId(i),"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 "+W+" "+H+"] /Resources << /XObject << "+used.map(k=>"/Im"+k+" "+imgId(k)+" 0 R").join(" ")+" >> >> /Contents "+contId(i)+" 0 R >>");
+    obj(pageId(i),"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 "+W+" "+H+"] /Resources << /Font << /F1 "+fontId+" 0 R >> /XObject << "+used.map(k=>"/Im"+k+" "+imgId(k)+" 0 R").join(" ")+" >> >> /Contents "+contId(i)+" 0 R >>");
     const b=enc.encode(cs);obj(contId(i),"<< /Length "+b.length+" >>\nstream\n"+cs+"endstream");});
+  obj(fontId,"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>");
   const xref=len;let x="xref\n0 "+(total+1)+"\n0000000000 65535 f \n";for(let id=1;id<=total;id++)x+=String(offs[id]).padStart(10,"0")+" 00000 n \n";
   push(x+"trailer\n<< /Size "+(total+1)+" /Root 1 0 R >>\nstartxref\n"+xref+"\n%%EOF");
   return new Blob(parts,{type:"application/pdf"});
@@ -657,7 +661,7 @@ async function exportPDF(){
       if(marks){const len=Math.max(2,Math.min(ox,oy)-1);const mx=Math.min(len,oy),my=Math.min(len,ox);
         for(let c=0;c<L.cols;c++)[ox+c*(63+L.gap),ox+c*(63+L.gap)+63].forEach(x=>{lines.push([x,0,x,mx],[x,L.H-mx,x,L.H]);});
         for(let r=0;r<L.rows;r++)[oy+r*(88+L.gap),oy+r*(88+L.gap)+88].forEach(y=>{lines.push([0,y,my,y],[L.W-my,y,L.W,y]);});}
-      pages.push({cards,lines});}
+      const np=Math.ceil(items.length/L.per);pages.push({cards,lines,label:oy>=6?{t:pxLabel(pg,np),x:ox,y:oy-5.5}:null});}
     const blob=buildPDF(L,pages,images);
     const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=((CUR&&CUR.name)||"proxies").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")+(pxMode==="token"?"-tokens":"-proxies")+".pdf";
     document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);

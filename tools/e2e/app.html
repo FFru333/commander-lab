@@ -2213,6 +2213,13 @@ const DECK_PATCHES=[
     d.patchesDone=d.patchesDone||[];
     DECK_PATCHES.forEach(P=>{if(d.patchesDone.includes(P.id))return;applyDeckPatch(id,P,false);d.patchesDone.push(P.id);any=true;});});
   if(any)saveDecks();})();
+/* 2026-12-07: the proxies from the mana base study go on each deck's print sheet (Luca's decks only, matched by id) */
+const PX_PLAN={id:"2026-12-07-manabase",decks:{"dmvrqwjab": ["Arid Mesa", "Bloodstained Mire", "Flooded Strand", "Marsh Flats", "Misty Rainforest", "Polluted Delta", "Scalding Tarn", "Verdant Catacombs", "Windswept Heath", "Wooded Foothills", "Blood Crypt", "Breeding Pool", "Godless Shrine", "Hallowed Fountain", "Overgrown Tomb", "Sacred Foundry", "Steam Vents", "Stomping Ground", "Temple Garden", "Watery Grave", "City of Brass", "Mana Confluence", "Cavern of Souls"], "dmvrrktfx": ["Arid Mesa", "Bloodstained Mire", "Flooded Strand", "Marsh Flats", "Misty Rainforest", "Polluted Delta", "Scalding Tarn", "Verdant Catacombs", "Windswept Heath", "Wooded Foothills", "Blood Crypt", "Breeding Pool", "Godless Shrine", "Hallowed Fountain", "Overgrown Tomb", "Sacred Foundry", "Steam Vents", "Stomping Ground", "Temple Garden", "Watery Grave", "City of Brass", "Mana Confluence", "Cavern of Souls", "Mind Stone", "Three Visits"], "dmvr9ela5": ["Bloodstained Mire", "Verdant Catacombs", "Overgrown Tomb", "Sulfurous Springs", "Nurturing Peatland", "City of Brass", "Mana Confluence", "Luxury Suite", "Spire Garden", "Undergrowth Stadium", "Blightstep Pathway", "Darkbore Pathway", "Deathcap Glade", "Rockfall Vale", "Three Visits"], "dmvrrahk7": ["Wooded Foothills", "Stomping Ground", "Grove of the Burnwillows", "Spire Garden", "Cragcrown Pathway // Timbercrown Pathway", "Rockfall Vale", "Fire-Lit Thicket", "Three Visits"], "dmvrri7ya": ["Arid Mesa", "Bloodstained Mire", "Flooded Strand", "Marsh Flats", "Misty Rainforest", "Polluted Delta", "Scalding Tarn", "Verdant Catacombs", "Windswept Heath", "Wooded Foothills", "Blood Crypt", "Breeding Pool", "Godless Shrine", "Hallowed Fountain", "Overgrown Tomb", "Sacred Foundry", "Steam Vents", "Stomping Ground", "Temple Garden", "Watery Grave", "Cavern of Souls", "Mind Stone", "Fellwar Stone", "Cultivate", "Thought Vessel", "Kodama's Reach", "Nature's Lore", "Three Visits"]}};
+(function(){let any=false;Object.keys(PX_PLAN.decks).forEach(id=>{const d=DECKS.list[id];if(!d)return;d.patchesDone=d.patchesDone||[];if(d.patchesDone.includes(PX_PLAN.id))return;
+  const S=lsGet(stateKey(id))||{};const P=S.__px||(S.__px={removed:[],extra:[]});P.extra=P.extra||[];
+  PX_PLAN.decks[id].forEach(n=>P.extra.push({name:n}));lsSet(stateKey(id),S);if(id===DECKS.current&&typeof state==="object")Object.assign(state,S);
+  d.patchesDone.push(PX_PLAN.id);any=true;});
+  if(any){saveDecks();try{sessionStorage.setItem(NS+"-msg",((sessionStorage.getItem(NS+"-msg")||"")+" Proxy sheets updated: the mana base proxies are now on each deck's print sheet.").trim())}catch(e){}}})();
 const deckIndex=new Map();
 DECK.forEach(([cat,cards])=>cards.forEach(n=>{deckIndex.set(norm(n),{name:n,cat});if(n.includes(" // "))n.split(" // ").forEach(x=>deckIndex.set(norm(x),{name:n,cat}));}));
 const TOTAL=Math.max(1,DECK.reduce((a,[,c])=>a+c.reduce((x,n)=>x+q(n),0),0));
@@ -2669,6 +2676,7 @@ function layout(){
   const cols=Math.max(0,Math.floor((W-2*mar+gap)/(63+gap))),rows=Math.max(0,Math.floor((H-2*mar+gap)/(88+gap)));
   return {W,H,gap,mar,cols,rows,per:cols*rows};
 }
+const pxLabel=(pg,n)=>((CUR&&CUR.name)||"Deck").toUpperCase()+"  |  "+(pxMode==="token"?"Tokens":"Proxies")+"  |  sheet "+(pg+1)+" of "+n;
 function sheetItems(){const out=[];proxyItems().forEach(it=>{for(let i=0;i<(it.qty||1);i++)out.push(it);});return out;}
 function renderProxy(){
   document.getElementById("pxTitle").textContent=pxMode==="token"?"Token print sheet":"Proxy print sheet";
@@ -2725,6 +2733,7 @@ document.getElementById("pxPrint").addEventListener("click",async()=>{
   for(let pg=0;pg*L.per<items.length;pg++){
     const chunk=items.slice(pg*L.per,(pg+1)*L.per);
     let cards="",lines="";
+    if(oy>=6)cards+='<div class="lab" style="left:'+ox+'mm;top:'+(oy-5.5)+'mm">'+esc(pxLabel(pg,Math.ceil(items.length/L.per)))+'</div>';
     chunk.forEach((it,i)=>{const c=i%L.cols,r=Math.floor(i/L.cols);const x=ox+c*(63+L.gap),y=oy+r*(88+L.gap);
       cards+='<div class="slot" style="left:'+x+'mm;top:'+y+'mm">'+cardHTML(it,"print")+'</div>';});
     if(marks){
@@ -2737,7 +2746,7 @@ document.getElementById("pxPrint").addEventListener("click",async()=>{
   }
   const w=window.open("","_blank");
   if(!w){document.getElementById("pxInfo").textContent="The browser blocked the new window: allow pop-ups for this page and try again.";return;}
-  w.document.write('<!DOCTYPE html><html><head><meta charset="utf-8"><title>'+(pxMode==="token"?"Token":"Proxy")+'</title><style>@page{size:'+L.W+'mm '+L.H+'mm;margin:0}html,body{margin:0;padding:0}.pg{position:relative;width:'+L.W+'mm;height:'+L.H+'mm;overflow:hidden;page-break-after:always;break-after:page}.pg:last-child{page-break-after:auto;break-after:auto}.pg .slot{position:absolute;width:63mm;height:88mm}.pg .slot .cardc{width:100%;height:100%}'+CARD_CSS+'.pg i{position:absolute;display:block}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}@media screen{body{background:#888}.pg{background:#fff;margin:10mm auto;box-shadow:0 2px 8px rgba(0,0,0,.4)}.bar{position:sticky;top:0;background:#222;color:#fff;font:14px sans-serif;padding:8px 12px}}@media print{.bar{display:none}}</style></head><body><div class="bar">Print at 100% (actual size), without &quot;fit to page&quot;. The print dialog opens once every image has loaded.</div>'+body+'</body></html>');
+  w.document.write('<!DOCTYPE html><html><head><meta charset="utf-8"><title>'+(pxMode==="token"?"Token":"Proxy")+'</title><style>@page{size:'+L.W+'mm '+L.H+'mm;margin:0}html,body{margin:0;padding:0}.pg{position:relative;width:'+L.W+'mm;height:'+L.H+'mm;overflow:hidden;page-break-after:always;break-after:page}.pg:last-child{page-break-after:auto;break-after:auto}.pg .slot{position:absolute;width:63mm;height:88mm}.pg .slot .cardc{width:100%;height:100%}'+CARD_CSS+'.pg .lab{position:absolute;font:700 8pt/1.1 Helvetica,Arial,sans-serif;letter-spacing:.03em;padding:.7mm 2.2mm;border:.25mm solid #000;border-radius:1mm;color:#000;white-space:nowrap}.pg i{position:absolute;display:block}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}@media screen{body{background:#888}.pg{background:#fff;margin:10mm auto;box-shadow:0 2px 8px rgba(0,0,0,.4)}.bar{position:sticky;top:0;background:#222;color:#fff;font:14px sans-serif;padding:8px 12px}}@media print{.bar{display:none}}</style></head><body><div class="bar">Print at 100% (actual size), without &quot;fit to page&quot;. The print dialog opens once every image has loaded.</div>'+body+'</body></html>');
   w.document.close();
   const imgs=[...w.document.images];let left=imgs.length;
   const done=()=>{if(--left<=0)setTimeout(()=>w.print(),300);};
@@ -3720,7 +3729,7 @@ function buildPDF(L,pages,images){
   const push=x=>{const b=typeof x==="string"?enc.encode(x):x;parts.push(b);len+=b.length;};
   const pt=mm=>(mm*72/25.4).toFixed(3);const W=pt(L.W),H=pt(L.H);
   push("%PDF-1.4\n%\xE2\xE3\xCF\xD3\n");
-  const nImg=images.length,nPg=pages.length;const imgId=i=>3+i,pageId=i=>3+nImg+i*2,contId=i=>4+nImg+i*2;const total=2+nImg+nPg*2;
+  const nImg=images.length,nPg=pages.length;const imgId=i=>3+i,pageId=i=>3+nImg+i*2,contId=i=>4+nImg+i*2;const fontId=3+nImg+nPg*2;const total=fontId;
   const obj=(id,body)=>{offs[id]=len;push(id+" 0 obj\n");push(body);push("\nendobj\n");};
   obj(1,"<< /Type /Catalog /Pages 2 0 R >>");
   obj(2,"<< /Type /Pages /Count "+nPg+" /Kids ["+pages.map((p,i)=>pageId(i)+" 0 R").join(" ")+"] >>");
@@ -3728,9 +3737,13 @@ function buildPDF(L,pages,images){
   pages.forEach((p,i)=>{
     let cs="";p.cards.forEach(c=>{cs+="q "+pt(63)+" 0 0 "+pt(88)+" "+pt(c.x)+" "+pt(L.H-c.y-88)+" cm /Im"+c.img+" Do Q\n";});
     if(p.lines.length){cs+="0 0 0 RG "+pt(.2)+" w\n";p.lines.forEach(([x1,y1,x2,y2])=>{cs+=pt(x1)+" "+pt(L.H-y1)+" m "+pt(x2)+" "+pt(L.H-y2)+" l S\n";});}
+    if(p.label){const t=p.label.t.normalize("NFD").replace(/[^\x20-\x7e]/g,"").replace(/[\\()]/g,m=>"\\"+m);const fs=8,wmm=[...t].reduce((a,ch)=>a+(ch===" "||ch==="|"||ch==="."||ch==="i"||ch==="l"?.28:/[A-Z]/.test(ch)?.72:/[mwMW]/.test(ch)?.89:.56),0)*fs*25.4/72+4.4,hmm=4.6,bx=p.label.x,by=p.label.y;
+      cs+="0 0 0 RG "+pt(.25)+" w "+pt(bx)+" "+pt(L.H-by-hmm)+" "+pt(wmm)+" "+pt(hmm)+" re S\n";
+      cs+="BT /F1 "+fs+" Tf 0 0 0 rg "+pt(bx+2.2)+" "+pt(L.H-by-hmm+1.45)+" Td ("+t+") Tj ET\n";}
     const used=[...new Set(p.cards.map(c=>c.img))];
-    obj(pageId(i),"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 "+W+" "+H+"] /Resources << /XObject << "+used.map(k=>"/Im"+k+" "+imgId(k)+" 0 R").join(" ")+" >> >> /Contents "+contId(i)+" 0 R >>");
+    obj(pageId(i),"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 "+W+" "+H+"] /Resources << /Font << /F1 "+fontId+" 0 R >> /XObject << "+used.map(k=>"/Im"+k+" "+imgId(k)+" 0 R").join(" ")+" >> >> /Contents "+contId(i)+" 0 R >>");
     const b=enc.encode(cs);obj(contId(i),"<< /Length "+b.length+" >>\nstream\n"+cs+"endstream");});
+  obj(fontId,"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>");
   const xref=len;let x="xref\n0 "+(total+1)+"\n0000000000 65535 f \n";for(let id=1;id<=total;id++)x+=String(offs[id]).padStart(10,"0")+" 00000 n \n";
   push(x+"trailer\n<< /Size "+(total+1)+" /Root 1 0 R >>\nstartxref\n"+xref+"\n%%EOF");
   return new Blob(parts,{type:"application/pdf"});
@@ -3753,7 +3766,7 @@ async function exportPDF(){
       if(marks){const len=Math.max(2,Math.min(ox,oy)-1);const mx=Math.min(len,oy),my=Math.min(len,ox);
         for(let c=0;c<L.cols;c++)[ox+c*(63+L.gap),ox+c*(63+L.gap)+63].forEach(x=>{lines.push([x,0,x,mx],[x,L.H-mx,x,L.H]);});
         for(let r=0;r<L.rows;r++)[oy+r*(88+L.gap),oy+r*(88+L.gap)+88].forEach(y=>{lines.push([0,y,my,y],[L.W-my,y,L.W,y]);});}
-      pages.push({cards,lines});}
+      const np=Math.ceil(items.length/L.per);pages.push({cards,lines,label:oy>=6?{t:pxLabel(pg,np),x:ox,y:oy-5.5}:null});}
     const blob=buildPDF(L,pages,images);
     const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=((CUR&&CUR.name)||"proxies").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")+(pxMode==="token"?"-tokens":"-proxies")+".pdf";
     document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
@@ -5225,7 +5238,7 @@ async function openAnalytics(){renderAnalytics();const ok=await loadCards();rend
   if(LAB.combos&&!LAB.match){LAB.match=matchCombos();}else if(!LAB.combos)loadCombos().then(()=>{if(LAB.combos){LAB.match=matchCombos();renderAnalytics();}});
   if(FMT.cmd)loadSalt();if(FMT.edh&&typeof loadEDH==='function')loadEDH().then(renderAnalytics).catch(()=>{});}
 /* the installed app can keep an old copy alive in the background: on open and on return, compare with the published build and reload if it is newer */
-const APP_BUILD=45;
+const APP_BUILD=46;
 function checkUpdate(){if(location.protocol!=="https:")return;fetch(location.href.split("#")[0],{cache:"no-store"}).then(r=>r.ok?r.text():"").then(t=>{const m=t.match(/const APP_BUILD=(\d+);/);
   if(m&&+m[1]>APP_BUILD){let last=0;try{last=+sessionStorage.getItem("cd-rl")||0;}catch(e){}if(Date.now()-last>30000){try{sessionStorage.setItem("cd-rl",String(Date.now()));}catch(e){}hardRefresh();}}}).catch(()=>{});}
 setTimeout(checkUpdate,2500);document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")checkUpdate();});

@@ -704,6 +704,7 @@ function layout(){
   const cols=Math.max(0,Math.floor((W-2*mar+gap)/(63+gap))),rows=Math.max(0,Math.floor((H-2*mar+gap)/(88+gap)));
   return {W,H,gap,mar,cols,rows,per:cols*rows};
 }
+const pxLabel=(pg,n)=>((CUR&&CUR.name)||"Deck").toUpperCase()+"  |  "+(pxMode==="token"?"Tokens":"Proxies")+"  |  sheet "+(pg+1)+" of "+n;
 function sheetItems(){const out=[];proxyItems().forEach(it=>{for(let i=0;i<(it.qty||1);i++)out.push(it);});return out;}
 function renderProxy(){
   document.getElementById("pxTitle").textContent=pxMode==="token"?"Foglio di stampa token":"Foglio di stampa proxy";
@@ -760,6 +761,7 @@ document.getElementById("pxPrint").addEventListener("click",async()=>{
   for(let pg=0;pg*L.per<items.length;pg++){
     const chunk=items.slice(pg*L.per,(pg+1)*L.per);
     let cards="",lines="";
+    if(oy>=6)cards+='<div class="lab" style="left:'+ox+'mm;top:'+(oy-5.5)+'mm">'+esc(pxLabel(pg,Math.ceil(items.length/L.per)))+'</div>';
     chunk.forEach((it,i)=>{const c=i%L.cols,r=Math.floor(i/L.cols);const x=ox+c*(63+L.gap),y=oy+r*(88+L.gap);
       cards+='<div class="slot" style="left:'+x+'mm;top:'+y+'mm">'+cardHTML(it,"print")+'</div>';});
     if(marks){
@@ -772,7 +774,7 @@ document.getElementById("pxPrint").addEventListener("click",async()=>{
   }
   const w=window.open("","_blank");
   if(!w){alert("Il browser ha bloccato la nuova finestra: consenti i popup per questo file.");return;}
-  w.document.write('<!DOCTYPE html><html><head><meta charset="utf-8"><title>'+(pxMode==="token"?"Token":"Proxy")+'</title><style>@page{size:'+L.W+'mm '+L.H+'mm;margin:0}html,body{margin:0;padding:0}.pg{position:relative;width:'+L.W+'mm;height:'+L.H+'mm;overflow:hidden;page-break-after:always;break-after:page}.pg:last-child{page-break-after:auto;break-after:auto}.pg .slot{position:absolute;width:63mm;height:88mm}.pg .slot .cardc{width:100%;height:100%}'+CARD_CSS+'.pg i{position:absolute;display:block}@media screen{body{background:#888}.pg{background:#fff;margin:10mm auto;box-shadow:0 2px 8px rgba(0,0,0,.4)}.bar{position:sticky;top:0;background:#222;color:#fff;font:14px sans-serif;padding:8px 12px}}@media print{.bar{display:none}}</style></head><body><div class="bar">Stampa al 100% (scala reale), senza "adatta alla pagina". La finestra di stampa si apre quando tutte le immagini sono caricate.</div>'+body+'</body></html>');
+  w.document.write('<!DOCTYPE html><html><head><meta charset="utf-8"><title>'+(pxMode==="token"?"Token":"Proxy")+'</title><style>@page{size:'+L.W+'mm '+L.H+'mm;margin:0}html,body{margin:0;padding:0}.pg{position:relative;width:'+L.W+'mm;height:'+L.H+'mm;overflow:hidden;page-break-after:always;break-after:page}.pg:last-child{page-break-after:auto;break-after:auto}.pg .slot{position:absolute;width:63mm;height:88mm}.pg .slot .cardc{width:100%;height:100%}'+CARD_CSS+'.pg .lab{position:absolute;font:700 8pt/1.1 Helvetica,Arial,sans-serif;letter-spacing:.03em;padding:.7mm 2.2mm;border:.25mm solid #000;border-radius:1mm;color:#000;white-space:nowrap}.pg i{position:absolute;display:block}@media screen{body{background:#888}.pg{background:#fff;margin:10mm auto;box-shadow:0 2px 8px rgba(0,0,0,.4)}.bar{position:sticky;top:0;background:#222;color:#fff;font:14px sans-serif;padding:8px 12px}}@media print{.bar{display:none}}</style></head><body><div class="bar">Stampa al 100% (scala reale), senza "adatta alla pagina". La finestra di stampa si apre quando tutte le immagini sono caricate.</div>'+body+'</body></html>');
   w.document.close();
   const imgs=[...w.document.images];let left=imgs.length;
   const done=()=>{if(--left<=0)setTimeout(()=>w.print(),300);};
