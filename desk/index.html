@@ -1746,6 +1746,37 @@ html.lifeon #confirmModal{z-index:300}
 .oact{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px}
 @media(max-width:560px){.orow{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.oswr{grid-template-columns:minmax(0,1fr);gap:2px}.oarr{transform:rotate(90deg);height:14px}}
 
+/* build 48: nav, deck tabs, Improve, Print */
+.gone{display:none!important}
+.dswitch{display:inline-flex;align-items:center;gap:8px;margin:0 0 6px;font-size:var(--t2);color:var(--muted)}
+.dswitch select{height:36px;border-radius:999px;padding:0 14px;border:0;background:var(--card);color:var(--ink);font-size:var(--t3);font-weight:500;max-width:70vw}
+#vDeck .filters:not(.fopen){display:none!important}
+.ftog[aria-expanded="true"]{background:var(--ink)!important;color:var(--card)!important}
+.modal.inline{position:static!important;display:block!important;inset:auto;z-index:auto;background:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;padding:0}
+.modal.inline>.box{width:100%!important;max-width:none;max-height:none;overflow:visible;box-shadow:none;margin:0}
+.modal.inline h3:first-child,#pxClose,#tkClose,#exClose{display:none!important}
+.prsub{color:var(--muted);font-size:var(--t3);margin:4px 0 12px}
+.prsec{margin:0 0 14px}.prsec>h2{font-size:var(--t5);font-weight:600;letter-spacing:-.02em;margin:18px 0 8px}
+.irules{background:var(--card);border-radius:var(--r);padding:12px 14px;margin-bottom:6px}
+.irules summary{display:flex;justify-content:space-between;align-items:center;cursor:pointer;list-style:none;font-size:var(--t3)}
+.irules summary::-webkit-details-marker{display:none}.irules summary span{color:var(--muted);font-size:var(--t2)}
+.irbody{display:grid;gap:12px;margin-top:12px}.irrow{display:grid;gap:6px}.irrow>span{font-size:var(--t2);color:var(--muted)}
+.irrow .mseg{margin:0}.irsw{display:grid;gap:8px}.itog{display:flex;gap:8px;align-items:flex-start;font-size:var(--t3);line-height:1.35}
+.irrow .ghostbtn{justify-self:start;text-align:left;white-space:normal;height:auto;min-height:40px;padding:8px 14px}
+.iverd{margin:0;padding-left:20px;font-size:var(--t4);line-height:1.4;display:grid;gap:6px}
+.igap{border-top:1px solid var(--line);padding:12px 0 4px}.igap:first-of-type{border-top:0;padding-top:0}
+.igh{display:flex;justify-content:space-between;gap:10px;margin-bottom:8px;font-size:var(--t3)}.igh span{color:var(--muted);font-size:var(--t2)}
+.icands{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
+.icand{display:flex;flex-direction:column;gap:4px;font-size:var(--t2)}.icand b{font-size:var(--t2);line-height:1.2}.icand small{color:var(--muted)}
+.icand .simg{border:0;padding:0;background:none;border-radius:12px;overflow:hidden;aspect-ratio:63/88}.icand .simg img{width:100%;height:100%;object-fit:cover;display:block}
+.icand .sact{display:flex;gap:4px}.icand .sact button{flex:1;height:34px;font-size:var(--t1);padding:0 8px}
+.icand em.own{font-style:normal;background:var(--ink);color:var(--card);border-radius:999px;padding:1px 6px;font-size:10px}
+.impmb,.impmore{background:var(--card);border-radius:var(--r);padding:12px 14px;margin:6px 0}
+.impmb>summary,.impmore>summary{cursor:pointer;font-size:var(--t4);font-weight:600;letter-spacing:-.02em;padding:4px 0}
+.impmb[open]>summary,.impmore[open]>summary{margin-bottom:10px}
+.impmb .mtier{background:var(--head)}
+#vDeck:not([data-tab="cards"]) #labHead{display:none}
+
 </style>
 </head>
 <body>
@@ -5257,7 +5288,7 @@ async function openAnalytics(){renderAnalytics();const ok=await loadCards();rend
   if(LAB.combos&&!LAB.match){LAB.match=matchCombos();}else if(!LAB.combos)loadCombos().then(()=>{if(LAB.combos){LAB.match=matchCombos();renderAnalytics();}});
   if(FMT.cmd)loadSalt();if(FMT.edh&&typeof loadEDH==='function')loadEDH().then(renderAnalytics).catch(()=>{});}
 /* the installed app can keep an old copy alive in the background: on open and on return, compare with the published build and reload if it is newer */
-const APP_BUILD=47;
+const APP_BUILD=48;
 function checkUpdate(){if(location.protocol!=="https:")return;fetch(location.href.split("#")[0],{cache:"no-store"}).then(r=>r.ok?r.text():"").then(t=>{const m=t.match(/const APP_BUILD=(\d+);/);
   if(m&&+m[1]>APP_BUILD){let last=0;try{last=+sessionStorage.getItem("cd-rl")||0;}catch(e){}if(Date.now()-last>30000){try{sessionStorage.setItem("cd-rl",String(Date.now()));}catch(e){}hardRefresh();}}}).catch(()=>{});}
 setTimeout(checkUpdate,2500);document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")checkUpdate();});
@@ -5626,7 +5657,7 @@ function optLevelUp(R){
     '<p class="note">Prices from Scryfall (Cardmarket trend). Fetch lands, shocks and Cavern only pay off if you want originals: proxied, they play the same.</p></section>';}
 function optDeck(X,R){const {A,P,M,S}=X;const px=P.list.filter(x=>x.st!=="in");
   const head='<div class="msums four"><div class="msum"><span>Lands</span><b>'+A.L+'</b></div><div class="msum own"><span>Already in the deck</span><b>'+(P.list.filter(x=>x.st==="in").length+P.keep.length)+'</b></div><div class="msum proxy"><span>Proxies</span><b>'+px.length+'</b></div><div class="msum"><span>Always tapped</span><b>'+M.tapNow.toFixed(0)+'→'+M.tapNew.toFixed(0)+'</b></div></div>';
-  const verdict='<section class="mtier"><header><span class="mbadge tS">!</span><div><b>Verdict</b><small>'+esc(A.ci.join(""))+(A.tribe?' · tribal: '+esc(A.tribe):'')+' · average mana value '+A.avg.toFixed(2)+'</small></div></header>'+
+  const verdict='<section class="mtier"><header><span class="mbadge tS">!</span><div><b>Mana base check</b><small>'+esc(A.ci.join(""))+(A.tribe?' · tribal: '+esc(A.tribe):'')+' · average mana value '+A.avg.toFixed(2)+'</small></div></header>'+
     '<ul class="obul"><li>'+P.out.length+' lands out, '+px.length+' in: entering tapped goes from about '+M.tapNow.toFixed(1)+' to '+M.tapNew.toFixed(1)+' lands.</li>'+
     '<li>Lands: '+A.L+'. Frank Karsten\'s formula (as reported second-hand) suggests about '+Math.round(M.target)+' with '+A.cheap+' cheap ramp pieces'+(A.L<M.target-3?': the deck runs short, add a land or more cheap ramp.':'.')+'</li>'+
     '<li>Ramp: '+A.ramp+' pieces, '+A.cheap+' at two mana or less'+(A.ramp<10?': low for this curve.':'.')+'</li></ul>'+
@@ -5656,13 +5687,173 @@ function optText(X){const {A,P,M,S}=X;const L=["MANA BASE · "+A.name,"Lands "+A
   B.addEventListener("click",async e=>{const b=e.target.closest("button,input");if(!b)return;
     if(b.dataset.odeck!=null){OPT.deck=b.dataset.odeck||null;renderMana();window.scrollTo(0,0);return;}
     if(b.hasAttribute("data-oduals")){OPT.duals=b.checked;renderMana();return;}
+});})();
+
+document.addEventListener("click",async e=>{const b=e.target.closest("button");if(!b||!(b.dataset.oprint||b.dataset.ocopy))return;
     if(b.dataset.oprint){const id=b.dataset.oprint,X=optAll().find(x=>x.A.id===id);if(!X)return;
       const S=id===DECKS.current?state:loadState(id);const P=S.__px||(S.__px={removed:[],extra:[]});P.extra=P.extra||[];
       const have=new Set(P.extra.map(e=>norm(e.name)));let n=0;X.P.list.filter(x=>x.st!=="in").forEach(x=>{if(!have.has(norm(x.n))){P.extra.push({name:x.n});n++;}});
       if(id===DECKS.current)save();else lsSet(stateKey(id),S);
       b.textContent=n?n+" added · opening the sheet…":"Already on the sheet · opening…";setTimeout(()=>openDeck(id,"proxy"),700);return;}
     if(b.dataset.ocopy){const X=optAll().find(x=>x.A.id===b.dataset.ocopy);if(!X)return;const t=optText(X);
-      try{await navigator.clipboard.writeText(t);b.textContent="Copied";setTimeout(()=>b.textContent="Copy report",1600);}catch(x){}}});})();
+      try{await navigator.clipboard.writeText(t);b.textContent="Copied";setTimeout(()=>b.textContent="Copy report",1600);}catch(x){}}});
+
+/* ---------- navigation and deck page (build 48)
+   Nav: Home · Decks · Scan · Collection · Play. Print House stays reachable from Home.
+   Deck page: Cards · Improve · Analytics · Print. Suggestions and Combos live inside Improve; proxy sheet, tokens and
+   exports live inline in Print. The deck switcher sits in the deck header. Filters fold behind one button. ---------- */
+(function(){
+  const $=id=>document.getElementById(id);
+  /* bottom/top nav: Print House out, Play in */
+  const pt=document.querySelector('.tabs [data-view="print"]');
+  if(pt){const b=document.createElement("button");b.className="tab";b.type="button";b.id="navPlay";
+    b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg><span>Play</span>';
+    pt.replaceWith(b);b.addEventListener("click",()=>{if(typeof openLife==="function")openLife();});}
+  const po=$("playOpen");if(po)po.classList.add("gone");
+  /* deck switcher in the deck header */
+  const sel=$("deckSel"),vt=document.querySelector("#vDeck .vtitle");
+  if(sel&&vt){const w=document.createElement("label");w.className="dswitch";w.innerHTML='<span>Deck</span>';w.appendChild(sel);vt.insertBefore(w,vt.firstChild);}
+  /* deck tools now live in the Print tab */
+  ["openProxy","openTokens","openExport"].forEach(id=>{const e=$(id);if(e)e.classList.add("gone");});
+  /* deck tabs */
+  const dt=$("dtabs");
+  if(dt)dt.innerHTML=[["cards","Cards"],["improve","Improve"],["stats","Analytics"],["print","Print"]].map(([k,l])=>'<button type="button" role="tab" data-t="'+k+'" aria-selected="false">'+l+'</button>').join("");
+  const vd=$("vDeck"),stats=$("dtStats");if(!vd||!stats)return;
+  /* Improve panel: the report, then suggestions and combos to browse */
+  const imp=document.createElement("div");imp.dataset.dtab="improve";imp.id="dtImp";imp.hidden=true;
+  imp.innerHTML='<div id="impBody"></div><details class="impmore" id="impSugD"><summary>Browse all suggestions</summary></details><details class="impmore" id="impComboD"><summary>Combos</summary></details>';
+  stats.after(imp);
+  const sug=$("dtSug"),cb=$("dtCombo");
+  if(sug){sug.removeAttribute("data-dtab");sug.hidden=false;$("impSugD").appendChild(sug);}
+  if(cb){cb.removeAttribute("data-dtab");cb.hidden=false;$("impComboD").appendChild(cb);}
+  $("impSugD").addEventListener("toggle",e=>{if(e.target.open&&typeof openSug==="function")openSug();});
+  $("impComboD").addEventListener("toggle",e=>{if(e.target.open&&typeof openCombos==="function")openCombos();});
+  /* Print panel: the three tools inline */
+  const pr=document.createElement("div");pr.dataset.dtab="print";pr.id="dtPrint";pr.hidden=true;
+  pr.innerHTML='<p class="prsub">Proxies at real size with cut marks, the tokens this deck makes, and lists to share or buy from.</p>';
+  imp.after(pr);
+  [["proxyModal","Proxy sheet"],["tokenModal","Tokens"],["exportModal","Lists and exports"]].forEach(([id,t])=>{const m=$(id);if(!m)return;
+    const s=document.createElement("section");s.className="prsec";s.id="pr-"+id;const h=document.createElement("h2");h.textContent=t;s.appendChild(h);
+    m.classList.add("inline");s.appendChild(m);pr.appendChild(s);});
+  /* filters fold behind one button */
+  const f=document.querySelector("#vDeck .filters"),lb=document.querySelector('#vDeck .listbar .lbtools');
+  if(f&&lb){const b=document.createElement("button");b.type="button";b.className="ghostbtn ftog";b.textContent="Filters";b.setAttribute("aria-expanded","false");
+    b.addEventListener("click",()=>{const o=f.classList.toggle("fopen");b.setAttribute("aria-expanded",o);if(o)f.scrollIntoView({block:"nearest",behavior:"smooth"});});lb.insertBefore(b,lb.firstChild);
+    const lbar=lb.closest(".listbar");if(lbar&&lbar.parentNode)lbar.parentNode.insertBefore(f,lbar.nextSibling);}
+  /* home: "Print House" section reads as tools */
+  const hs=[...document.querySelectorAll("#vHome .hsec h2")].find(h=>/Print House/.test(h.textContent));if(hs)hs.textContent="Tools";
+})();
+function setDTab(t){if(t==="sug"||t==="combo")t="improve";if(!["cards","improve","stats","print"].includes(t))t="cards";
+  DTAB=t;document.getElementById("vDeck").dataset.tab=t;
+  document.querySelectorAll("#vDeck [data-dtab]").forEach(el=>el.hidden=el.dataset.dtab!==t);
+  document.querySelectorAll("#dtabs [data-t]").forEach(b=>b.setAttribute("aria-selected",b.dataset.t===t));
+  if(t==="improve"&&typeof openImprove==="function")openImprove();
+  if(t==="stats")openAnalytics();
+  if(t==="print")openPrintTab();}
+function renderLab(){renderLabHead();if(DTAB==="improve"){if(typeof renderImprove==="function")renderImprove();const d=document.getElementById("impSugD");if(d&&d.open&&LAB.edh)renderSug();}if(DTAB==="stats")renderAnalytics();}
+function openPrintTab(){if(!CUR)return;["openProxy","openTokens","openExport"].forEach(id=>{const b=document.getElementById(id);if(b)b.click();});}
+function runIntent(k){const S={proxy:"pr-proxyModal",tokens:"pr-tokenModal",export:"pr-exportModal"}[k];if(!S)return;
+  setTimeout(()=>{setDTab("print");const e=document.getElementById(S);if(e)e.scrollIntoView({block:"start",behavior:"smooth"});},60);}
+
+/* ---------- Improve: one report on how to make this deck better, sorted by what matters.
+   Verdict, role gaps with candidates, cards that break your rules or do no job, the mana base plan, level-up buys.
+   Candidates go through "Your rules", saved per device: neutral by default, so friends get plain advice. ---------- */
+const RULES_DEF={tutors:"any",gc:99,fast:false,tax:false,budget:0,gems:false,owned:true};
+const RULES_FLAVOUR={tutors:"tribal",gc:2,fast:true,tax:true,budget:5,gems:true,owned:true};
+let RULES=Object.assign({},RULES_DEF,lsGet(NS+"-rules")||{});
+const IMP={cand:{},busy:{},open:false};
+const FASTMANA=["Mana Vault","Mana Crypt","Ancient Tomb","Chrome Mox","Mox Diamond","Grim Monolith","Jeweled Lotus","Lotus Petal","Mox Opal","Mox Amber","Gemstone Caverns","Simian Spirit Guide","Elvish Spirit Guide"];
+const TAX_RX=/attack you unless|costs? \{1\} more|can't cast more than one spell|spells cost \{\d\} more/i;
+function rulesSave(){lsSet(NS+"-rules",RULES);IMP.cand={};renderImprove();}
+function impTribe(){try{const a=analyzeDeck();return a.tribe&&a.creatures>=12&&a.tribeN>=a.creatures*.35?a.tribe:null;}catch(e){return null;}}
+function impQuery(k,tribe,gcNow){const T=ROLE_TAGS.find(t=>t.k===k);const ci=deckCI().join("").toLowerCase()||"c";
+  let q=T.q+" "+(FMT.edh?"id<="+ci+" legal:"+(FMT.leg||"commander"):sfBase())+" -t:land";
+  if(RULES.gc<99&&gcNow>=RULES.gc)q+=" -is:gamechanger";
+  if(RULES.tutors==="none"||(RULES.tutors==="tribal"&&!tribe))q+=" -otag:tutor";else if(RULES.tutors==="tribal")q+=" (-otag:tutor or t:"+tribe.toLowerCase()+")";
+  if(RULES.fast)q+=" "+FASTMANA.map(n=>'-!"'+n+'"').join(" ");
+  if(RULES.tax)q+=' -o:"attack you unless" -o:"cost {1} more"';
+  if(RULES.budget>0)q+=tribe?" (eur<="+RULES.budget+" or t:"+tribe.toLowerCase()+")":" eur<="+RULES.budget;
+  return q+" order:edhrec";}
+async function impLoad(k,tribe,gcNow){const key=k+"|"+JSON.stringify(RULES)+"|"+tribe;if(IMP.cand[key]||IMP.busy[key])return;IMP.busy[key]=true;
+  try{const cs=await sfSearch(impQuery(k,tribe,gcNow),1);
+    IMP.cand[key]=cs.map(c=>{rememberImg(c.name,imgOfCard(c));return {name:c.name,rank:c.edhrec_rank||null,eur:c.prices&&c.prices.eur?+c.prices.eur:null,tl:c.type_line||"",img:imgOfCard(c)};});saveImgs();}
+  catch(e){IMP.cand[key]=[];}
+  IMP.busy[key]=false;if(DTAB==="improve")renderImprove();}
+function impPick(list){const inDeck=new Set(finalCards().map(c=>nk(c.name))),own=ownedSet();
+  let L=list.filter(c=>!inDeck.has(nk(c.name)));
+  if(RULES.gems)L=L.filter(c=>c.rank&&c.rank>1500).concat(L.filter(c=>!c.rank||c.rank<=1500));
+  if(RULES.owned)L=L.filter(c=>own.has(nk(c.name))).concat(L.filter(c=>!own.has(nk(c.name))));
+  return L.slice(0,4).map(c=>Object.assign({own:own.has(nk(c.name))},c));}
+/* cards to look at first when making room */
+function impCuts(a,tribe){const out=[];const gcMax=RULES.gc;let gcSeen=0;
+  (a.R||[]).filter(r=>!r.cmd&&!isType(r.c,"Land")).forEach(r=>{const ot=r.c.ot||"",why=[];
+    if(isGC(r.name)){gcSeen++;if(gcSeen>gcMax&&gcMax<99)why.push("Game Changer over your limit of "+gcMax);}
+    if(RULES.tutors!=="any"&&r.roles.includes("tutor")&&!(RULES.tutors==="tribal"&&tribe&&new RegExp("\\b"+tribe+"\\b","i").test(r.c.tl+" "+ot)))why.push("Generic tutor");
+    if(RULES.fast&&FASTMANA.includes(front(r.name)))why.push("Fast mana with no theme");
+    if(RULES.tax&&TAX_RX.test(ot))why.push("Tax card");
+    if(why.length)out.push({n:r.name,why:why.join(" · "),rule:true,mv:r.c.cmc||0});});
+  (a.R||[]).filter(r=>!r.cmd&&!isType(r.c,"Land")&&a.rolesReady&&!r.roles.length).forEach(r=>{
+    const tribal=tribe&&new RegExp("\\b"+tribe+"\\b").test(r.c.tl);const reducer=/cost(s)? \{\d+\} less/i.test(r.c.ot||"");
+    if(tribal||reducer||(r.c.cmc||0)<4||out.some(x=>x.n===r.name))return;
+    out.push({n:r.name,why:"Mana value "+(r.c.cmc||0)+", no tagged job (ramp, draw, removal, protection…)",rule:false,mv:r.c.cmc||0});});
+  return out.sort((x,y)=>(y.rule-x.rule)||(y.mv-x.mv)).slice(0,10);}
+function impRulesHTML(){const o=(k,v,l)=>'<button type="button" data-rule="'+k+'" data-v="'+v+'" aria-pressed="'+(String(RULES[k])===String(v))+'">'+l+'</button>';
+  const sw=(k,l)=>'<label class="itog"><input type="checkbox" data-rulec="'+k+'"'+(RULES[k]?" checked":"")+'> '+l+'</label>';
+  const n=[RULES.tutors!=="any",RULES.gc<99,RULES.fast,RULES.tax,RULES.budget>0,RULES.gems].filter(Boolean).length;
+  return '<details class="irules"><summary><b>Your rules</b><span>'+(n?n+" active":"none: plain advice")+'</span></summary><div class="irbody">'+
+    '<div class="irrow"><span>Tutors</span><div class="mseg">'+o("tutors","any","Allowed")+o("tutors","tribal","Only tribal")+o("tutors","none","None")+'</div></div>'+
+    '<div class="irrow"><span>Game Changers per deck</span><div class="mseg">'+o("gc",0,"0")+o("gc",1,"1")+o("gc",2,"2")+o("gc",3,"3")+o("gc",99,"Any")+'</div></div>'+
+    '<div class="irrow"><span>Budget for cards off the theme</span><div class="mseg">'+o("budget",0,"No cap")+o("budget",2,"€2")+o("budget",5,"€5")+o("budget",10,"€10")+o("budget",20,"€20")+'</div></div>'+
+    '<div class="irsw">'+sw("fast","No fast mana without a theme (Mana Vault, Ancient Tomb, Chrome Mox…)")+sw("tax","No tax cards (Propaganda, Sphere of Resistance…)")+sw("gems","Less-seen cards first, before the obvious staples")+sw("owned","Cards I own first")+'</div>'+
+    '<div class="irrow"><button type="button" class="ghostbtn" data-rpreset="flavour">Flavour first: tribal tutors only, 2 Game Changers, €5 off theme, no fast mana, no tax</button><button type="button" class="ghostbtn" data-rpreset="reset">Reset</button></div>'+
+    '<p class="note">Saved on this device only. Tribal cards are never capped by the budget.</p></div></details>';}
+function renderImprove(){const B=document.getElementById("impBody");if(!B||!CUR)return;
+  if(FMT.voice==="draft"){B.innerHTML='<p class="w-empty">In Draft and Sealed you play what you opened: there is nothing to improve here.</p>';return;}
+  let a=null;try{a=analyzeDeck();}catch(e){}const L=analyze();
+  if(!a||a.known<a.total*.8){B.innerHTML=impRulesHTML()+'<p class="w-empty">Reading card data from Scryfall…</p>';return;}
+  const tribe=impTribe(),gcNow=L.cnt.gc||0;
+  /* role gaps */
+  const gaps=ROLE_TAGS.filter(t=>roleMin(t.k)&&L.tagged&&L.cnt[t.k]<roleMin(t.k)).map(t=>({t,have:L.cnt[t.k],min:roleMin(t.k),def:roleMin(t.k)-L.cnt[t.k]})).sort((x,y)=>y.def/y.min-x.def/x.min);
+  gaps.forEach(g=>impLoad(g.t.k,tribe,gcNow));
+  /* mana base plan from the optimiser */
+  let X=null,R=[];try{R=optAll();X=R.find(x=>x.A.id===DECKS.current)||null;}catch(e){}
+  const cuts=impCuts(a,tribe),rulesHit=cuts.filter(c=>c.rule);
+  /* verdict: at most three lines, biggest first */
+  const V=[];
+  if(rulesHit.length)V.push(rulesHit.length+(rulesHit.length===1?" card breaks":" cards break")+" your rules: "+rulesHit.slice(0,3).map(c=>c.n).join(", ")+".");
+  if(gaps.length)V.push("Short on "+gaps.slice(0,3).map(g=>g.t.label.toLowerCase()+" ("+g.have+" of "+g.min+")").join(", ")+".");
+  if(X&&X.M.tapNow-X.M.tapNew>=1.5)V.push("Mana base: "+X.P.out.length+" swaps take entering tapped from "+X.M.tapNow.toFixed(1)+" to "+X.M.tapNew.toFixed(1)+" lands.");
+  if(!a.rolesReady)V.push("Reading card roles from Scryfall: role gaps appear when it finishes.");
+  else try{insightsOf(a,pillars(a),curveData(HAS_EMI())).filter(x=>x[0]==="w").forEach(x=>{if(V.length<3&&!/lands|tapped/i.test(x[1]))V.push(x[1]);});}catch(e){}
+  if(!V.length)V.push("Nothing urgent: roles, curve and mana base sit where they should. Look at level-up for polish.");
+  const sec=(ico,t,sub,body,cls)=>'<section class="mtier'+(cls?" "+cls:"")+'"><header><span class="mbadge tS">'+ico+'</span><div><b>'+t+'</b>'+(sub?'<small>'+sub+'</small>':'')+'</div></header>'+body+'</section>';
+  let h=impRulesHTML();
+  h+=sec("!","Verdict",(tribe?esc(tribe)+" tribal · ":"")+"Bracket and power in Analytics",'<ol class="iverd">'+V.slice(0,3).map(t=>'<li>'+esc(t)+'</li>').join("")+'</ol>');
+  /* gaps with candidates */
+  if(gaps.length){h+=sec("+","What's missing","Role counts against the usual minimum for "+esc(FMT.n||"this format")+", with candidates that pass your rules",
+    gaps.map(g=>{const key=g.t.k+"|"+JSON.stringify(RULES)+"|"+tribe;const C=IMP.cand[key];
+      return '<div class="igap"><div class="igh"><b>'+esc(g.t.label)+'</b><span>'+g.have+' of '+g.min+' · add '+g.def+'</span></div>'+
+        (!C?'<p class="note">Looking for candidates…</p>':!C.length?'<p class="note">Nothing passes your rules here. Loosen them, or browse all suggestions below.</p>':
+        '<div class="icands">'+impPick(C).map(c=>'<article class="icand"><button type="button" class="simg" data-view="'+esc(c.name)+'" aria-label="View '+esc(c.name)+'"><img loading="lazy" alt="" src="'+esc(c.img||labImg(c.name))+'"></button><b>'+esc(c.name)+'</b><small>'+(c.own?'<em class="own">Owned</em> ':'')+(c.eur!=null?fmtE(c.eur):'')+(c.rank?' · rank '+c.rank.toLocaleString("en"):'')+'</small><span class="sact"><button type="button" class="btn-acc" data-iadd="'+esc(c.name)+'" data-k="'+g.t.k+'">Add</button><button type="button" data-imaybe="'+esc(c.name)+'">Maybe</button></span></article>').join("")+'</div>')+'</div>';}).join(""));}
+  else if(L.tagged)h+=sec("✓","What's missing","Every role meets the usual minimum",'<p class="note">Ramp, draw, removal, wipes, protection and recursion are all covered.</p>');
+  /* cuts */
+  if(cuts.length)h+=sec("−","Look at these first to make room","Cards that break your rules, then expensive cards with no tagged job",
+    '<div class="olist">'+cuts.map(c=>'<button type="button" class="mrow" data-view="'+esc(c.n)+'"><span class="mrn"><b>'+esc(c.n)+'</b><small>'+esc(c.why)+'</small></span><i class="mst '+(c.rule?"buy":"none")+'">'+(c.rule?"Rule":"MV "+c.mv)+'</i></button>').join("")+'</div>');
+  /* mana base: the optimiser's report for this deck */
+  if(X)h+='<details class="impmb"><summary>Mana base · '+X.P.out.length+' swaps · '+X.P.list.filter(x=>x.st!=="in").length+' proxies</summary>'+optDeck(X,R)+'</details>';
+  B.innerHTML=h;}
+async function openImprove(){renderImprove();const ok=typeof loadCards==="function"?await loadCards():true;if(typeof loadGC==="function")await loadGC();
+  if(typeof manaEnsure==="function"){try{const R=optAll();manaEnsure(LAND_CYCLES.flatMap(c=>c[3].map(l=>l[0])).concat(R.flatMap(x=>x.S.map(s=>s.n))));}catch(e){}}
+  renderImprove();}
+(function(){const B=document.getElementById("dtImp");if(!B)return;
+  B.addEventListener("click",e=>{const b=e.target.closest("button");if(!b||b.closest("#dtSug,#dtCombo"))return;
+    if(b.dataset.rule){const k=b.dataset.rule,v=b.dataset.v;RULES[k]=k==="tutors"?v:+v;rulesSave();return;}
+    if(b.dataset.rpreset){RULES=Object.assign({},b.dataset.rpreset==="flavour"?RULES_FLAVOUR:RULES_DEF);rulesSave();return;}
+    if(b.dataset.iadd){addToDeck(b.dataset.iadd,b.dataset.k);return;}
+    if(b.dataset.imaybe){toMaybe(b.dataset.imaybe);return;}
+    if(b.dataset.mcard&&typeof openManaCard==="function"){openManaCard(b.dataset.mcard);return;}
+    if(b.dataset.view){fill(sheet,{name:b.dataset.view});sheet.classList.add("open");return;}});
+  B.addEventListener("change",e=>{const c=e.target.closest("[data-rulec]");if(c){RULES[c.dataset.rulec]=c.checked;rulesSave();}});})();
 
 window.addEventListener("hashchange",()=>{if(/^#add=/i.test(location.hash))location.reload();});
 /* add a shared deck from a link: #add=<slug> loads decks/<slug>.json (deck + marks) next to the page */

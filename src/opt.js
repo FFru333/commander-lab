@@ -113,7 +113,7 @@ function optLevelUp(R){
     '<p class="note">Prices from Scryfall (Cardmarket trend). Fetch lands, shocks and Cavern only pay off if you want originals: proxied, they play the same.</p></section>';}
 function optDeck(X,R){const {A,P,M,S}=X;const px=P.list.filter(x=>x.st!=="in");
   const head='<div class="msums four"><div class="msum"><span>Lands</span><b>'+A.L+'</b></div><div class="msum own"><span>Already in the deck</span><b>'+(P.list.filter(x=>x.st==="in").length+P.keep.length)+'</b></div><div class="msum proxy"><span>Proxies</span><b>'+px.length+'</b></div><div class="msum"><span>Always tapped</span><b>'+M.tapNow.toFixed(0)+'→'+M.tapNew.toFixed(0)+'</b></div></div>';
-  const verdict='<section class="mtier"><header><span class="mbadge tS">!</span><div><b>Verdict</b><small>'+esc(A.ci.join(""))+(A.tribe?' · tribal: '+esc(A.tribe):'')+' · average mana value '+A.avg.toFixed(2)+'</small></div></header>'+
+  const verdict='<section class="mtier"><header><span class="mbadge tS">!</span><div><b>Mana base check</b><small>'+esc(A.ci.join(""))+(A.tribe?' · tribal: '+esc(A.tribe):'')+' · average mana value '+A.avg.toFixed(2)+'</small></div></header>'+
     '<ul class="obul"><li>'+P.out.length+' lands out, '+px.length+' in: entering tapped goes from about '+M.tapNow.toFixed(1)+' to '+M.tapNew.toFixed(1)+' lands.</li>'+
     '<li>Lands: '+A.L+'. Frank Karsten\'s formula (as reported second-hand) suggests about '+Math.round(M.target)+' with '+A.cheap+' cheap ramp pieces'+(A.L<M.target-3?': the deck runs short, add a land or more cheap ramp.':'.')+'</li>'+
     '<li>Ramp: '+A.ramp+' pieces, '+A.cheap+' at two mana or less'+(A.ramp<10?': low for this curve.':'.')+'</li></ul>'+
@@ -143,10 +143,13 @@ function optText(X){const {A,P,M,S}=X;const L=["MANA BASE · "+A.name,"Lands "+A
   B.addEventListener("click",async e=>{const b=e.target.closest("button,input");if(!b)return;
     if(b.dataset.odeck!=null){OPT.deck=b.dataset.odeck||null;renderMana();window.scrollTo(0,0);return;}
     if(b.hasAttribute("data-oduals")){OPT.duals=b.checked;renderMana();return;}
+});})();
+
+document.addEventListener("click",async e=>{const b=e.target.closest("button");if(!b||!(b.dataset.oprint||b.dataset.ocopy))return;
     if(b.dataset.oprint){const id=b.dataset.oprint,X=optAll().find(x=>x.A.id===id);if(!X)return;
       const S=id===DECKS.current?state:loadState(id);const P=S.__px||(S.__px={removed:[],extra:[]});P.extra=P.extra||[];
       const have=new Set(P.extra.map(e=>norm(e.name)));let n=0;X.P.list.filter(x=>x.st!=="in").forEach(x=>{if(!have.has(norm(x.n))){P.extra.push({name:x.n});n++;}});
       if(id===DECKS.current)save();else lsSet(stateKey(id),S);
       b.textContent=n?n+" added · opening the sheet…":"Already on the sheet · opening…";setTimeout(()=>openDeck(id,"proxy"),700);return;}
     if(b.dataset.ocopy){const X=optAll().find(x=>x.A.id===b.dataset.ocopy);if(!X)return;const t=optText(X);
-      try{await navigator.clipboard.writeText(t);b.textContent="Copied";setTimeout(()=>b.textContent="Copy report",1600);}catch(x){}}});})();
+      try{await navigator.clipboard.writeText(t);b.textContent="Copied";setTimeout(()=>b.textContent="Copy report",1600);}catch(x){}}});
