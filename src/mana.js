@@ -1,0 +1,126 @@
+
+/* ---------- Mana base: lands and ramp across every deck, in tiers, plus a map of every main land cycle ----------
+   Tiers for lands: S+ untapped with no drawback, S fetch and free rainbow, A untapped for life,
+   B untapped only under a condition, C enters tapped. Rules of thumb for multicolour Commander, not an official ranking. */
+const PAIRS=["WU","UB","BR","RG","GW","WB","UR","BG","RW","GU"];
+const cyc10=ns=>ns.map((n,i)=>[n,PAIRS[i]]);
+const LAND_CYCLES=[
+ ["S+","Original duals","Untapped, no drawback, two basic land types: fetchable.",cyc10(["Tundra","Underground Sea","Badlands","Taiga","Savannah","Scrubland","Volcanic Island","Bayou","Plateau","Tropical Island"])],
+ ["S","Fetchlands","Pay 1 life and sacrifice: find a land with a basic type. Thins the deck and finds duals and shocks.",cyc10(["Flooded Strand","Polluted Delta","Bloodstained Mire","Wooded Foothills","Windswept Heath","Marsh Flats","Scalding Tarn","Verdant Catacombs","Arid Mesa","Misty Rainforest"])],
+ ["S","Untapped, every colour","Command Tower is free in Commander; the others cost life.",[["Command Tower","WUBRG"],["City of Brass","WUBRG"],["Mana Confluence","WUBRG"]]],
+ ["A","Shocklands","Untapped for 2 life, two basic land types: fetchable.",cyc10(["Hallowed Fountain","Watery Grave","Blood Crypt","Stomping Ground","Temple Garden","Godless Shrine","Steam Vents","Overgrown Tomb","Sacred Foundry","Breeding Pool"])],
+ ["A","Pain lands","Always untapped: colourless is free, a colour costs 1 damage.",cyc10(["Adarkar Wastes","Underground River","Sulfurous Springs","Karplusan Forest","Brushland","Caves of Koilos","Shivan Reef","Llanowar Wastes","Battlefield Forge","Yavimaya Coast"])],
+ ["A","Horizon lands","Untapped, a colour costs 1 damage; later they draw a card.",[["Horizon Canopy","GW"],["Grove of the Burnwillows","RG"],["Nurturing Peatland","BG"],["Silent Clearing","WB"],["Fiery Islet","UR"],["Sunbaked Canyon","RW"],["Waterlogged Grove","GU"]]],
+ ["B","Check lands","Untapped only if you control a land with a matching basic type.",cyc10(["Glacial Fortress","Drowned Catacomb","Dragonskull Summit","Rootbound Crag","Sunpetal Grove","Isolated Chapel","Sulfur Falls","Woodland Cemetery","Clifftop Retreat","Hinterland Harbor"])],
+ ["B","Crowd lands","Untapped if you have two or more opponents: strong in Commander.",cyc10(["Sea of Clouds","Morphic Pool","Luxury Suite","Spire Garden","Bountiful Promenade","Vault of Champions","Training Center","Undergrowth Stadium","Spectator Seating","Rejuvenating Springs"])],
+ ["B","Pathways","Untapped, no condition, but you pick one of the two colours when you play it.",cyc10(["Hengegate Pathway","Clearwater Pathway","Blightstep Pathway","Cragcrown Pathway","Branchloft Pathway","Brightclimb Pathway","Riverglide Pathway","Darkbore Pathway","Needleverge Pathway","Barkchannel Pathway"])],
+ ["B","Slow lands","Untapped only if you control two or more other lands.",cyc10(["Deserted Beach","Shipwreck Marsh","Haunted Ridge","Rockfall Vale","Overgrown Farmland","Shattered Sanctum","Stormcarved Coast","Deathcap Glade","Sundown Pass","Dreamroot Cascade"])],
+ ["B","Fast lands","Untapped only if you control two or fewer other lands: good early, tapped late.",cyc10(["Seachrome Coast","Darkslick Shores","Blackcleave Cliffs","Copperline Gorge","Razorverge Thicket","Concealed Courtyard","Spirebluff Canal","Blooming Marsh","Inspiring Vantage","Botanical Sanctum"])],
+ ["B","Battle lands","Untapped if you control two or more basic lands.",[["Prairie Stream","WU"],["Sunken Hollow","UB"],["Smoldering Marsh","BR"],["Cinder Glade","RG"],["Canopy Vista","GW"]]],
+ ["B","Reveal lands","Untapped if you reveal a card of one of their colours from your hand.",[["Shineshadow Snarl","WB"],["Frostboil Snarl","UR"],["Necroblossom Snarl","BG"],["Furycalm Snarl","RW"],["Vineglimmer Snarl","GU"]]],
+ ["B","Filter lands","Untapped; turn one mana into two coloured, but they need another mana source.",cyc10(["Mystic Gate","Sunken Ruins","Graven Cairns","Fire-Lit Thicket","Wooded Bastion","Fetid Heath","Cascade Bluffs","Twilight Mire","Rugged Prairie","Flooded Grove"])],
+ ["B","Conditional rainbow","Every colour, but only what your other lands make, or only for creatures.",[["Exotic Orchard","WUBRG"],["Reflecting Pool","WUBRG"],["Unclaimed Territory","WUBRG"],["Secluded Courtyard","WUBRG"],["Cavern of Souls","WUBRG"],["Temple of the Dragon Queen","WUBRG"]]],
+ ["C","Triomes","Enter tapped, three colours and three basic types: fetchable, they can cycle.",[["Indatha Triome","WBG"],["Ketria Triome","GUR"],["Raugrin Triome","URW"],["Savai Triome","RWB"],["Zagoth Triome","BGU"],["Spara's Headquarters","GWU"],["Raffine's Tower","WUB"],["Xander's Lounge","UBR"],["Ziatora's Proving Ground","BRG"],["Jetmir's Garden","RGW"]]],
+ ["C","Tri-lands","Enter tapped, three colours, no basic types.",[["Arcane Sanctum","WUB"],["Crumbling Necropolis","UBR"],["Savage Lands","BRG"],["Jungle Shrine","RGW"],["Seaside Citadel","GWU"],["Nomad Outpost","RWB"],["Opulent Palace","BGU"],["Frontier Bivouac","GUR"],["Mystic Monastery","URW"],["Sandsteppe Citadel","WBG"]]],
+ ["C","Temples","Enter tapped, scry 1.",cyc10(["Temple of Enlightenment","Temple of Deceit","Temple of Malice","Temple of Abandon","Temple of Plenty","Temple of Silence","Temple of Epiphany","Temple of Malady","Temple of Triumph","Temple of Mystery"])],
+ ["C","Gain lands","Enter tapped, gain 1 life.",cyc10(["Tranquil Cove","Dismal Backwater","Bloodfell Caves","Rugged Highlands","Blossoming Sands","Scoured Barrens","Swiftwater Cliffs","Jungle Hollow","Wind-Scarred Crag","Thornwood Falls"])],
+ ["C","Bounce lands","Enter tapped and return a land to your hand: two mana from one card.",cyc10(["Azorius Chancery","Dimir Aqueduct","Rakdos Carnarium","Gruul Turf","Selesnya Sanctuary","Orzhov Basilica","Izzet Boilerworks","Golgari Rot Farm","Boros Garrison","Simic Growth Chamber"])],
+ ["C","Guildgates","Enter tapped, two colours, nothing else.",cyc10(["Azorius Guildgate","Dimir Guildgate","Rakdos Guildgate","Gruul Guildgate","Selesnya Guildgate","Orzhov Guildgate","Izzet Guildgate","Golgari Guildgate","Boros Guildgate","Simic Guildgate"])],
+ ["C","Tapped rainbow","Every colour, but slow.",[["Path of Ancestry","WUBRG"],["The World Tree","G"]]]];
+const LAND_TIERS=[["S+","The best there is","Untapped, no drawback"],["S","Top","Fetchlands and free rainbow"],["A","Very good","Untapped, costs life"],["B","Conditional","Untapped only sometimes"],["C","Enters tapped","Slow, but they fix"],["U","Other lands","Utility and lands outside the main cycles"],["Z","Basics","Untapped, fetchable, one colour"]];
+const RAMP_TIERS=[["S","1 mana or free","The fastest acceleration"],["A","2 mana","Signets, talismans, 2-mana land search"],["B","3 mana","Slower rocks, Cultivate and friends"],["C","4 mana or more","Big and slow"]];
+const LAND_INFO=new Map();LAND_CYCLES.forEach(([t,c,fx,ls])=>ls.forEach(([n,col])=>LAND_INFO.set(norm(n),{tier:t,cycle:c,fx,col})));
+const BASIC_RX=/^(Snow-Covered )?(Plains|Island|Swamp|Mountain|Forest|Wastes)$/;
+const MANA={tab:"mine",kind:"lands",deck:"all",only:"all",busy:false,asked:new Set()};
+let COPIES=lsGet(NS+"-copies")||{};
+const MPIP={W:"#f3ecd2",U:"#7fb2e5",B:"#3b3833",R:"#e8714f",G:"#6fae74",C:"#c9c6bf"};
+const MST={have:["Owned","own"],proxy:["Proxy","proxy"],buy:["To buy","buy"],u:["Not marked","none"],none:["Not in your decks","none"]};
+const mCard=n=>{const A=window.__AN;return A&&A.cards?A.cards[norm(front(n))]||null:null;};
+function rampKind(c){if(!c)return null;const tl=c.tl||"",ot=c.ot||"";if(/\bLand\b/.test(tl.split(" // ")[0]))return null;
+  if(/Creature/.test(tl)&&/\{T\}[^.\n]*: Add /.test(ot))return "Mana creature";
+  if(/Artifact/.test(tl)&&!/Creature/.test(tl)&&/\{T\}[^.\n]*: Add /.test(ot))return "Mana rock";
+  if(/search your library for [^.]*\b(lands?|Plains|Island|Swamp|Mountain|Forest)\b/i.test(ot)&&/(onto the battlefield|put (them|it|one|that card) onto)/i.test(ot)&&!/opponent/i.test(ot.slice(0,40)))return "Land search";
+  return null;}
+const isReducer=c=>c&&(/costs? \{?\d?\}? ?less to (cast|activate)|cost \{\d\} less|costs \{[1-9]\} less/i.test(c.ot||"")||/^Eye of Ugin$/.test(c.n||""));
+function copiesOf(name,rec){const k=norm(name);if(COPIES[k]!=null)return COPIES[k];return rec&&rec.status==="have"?Math.max(1,rec.qty||1):0;}
+function setCopies(name,n){COPIES[norm(name)]=Math.max(0,n);lsSet(NS+"-copies",COPIES);}
+/* card text and prices for every card the screen shows: one Scryfall call per 75 missing cards */
+async function manaEnsure(names){if(MANA.busy)return;const A=window.__AN;const need=[...new Set(names.map(front))].filter(n=>!MANA.asked.has(norm(n))&&(!(A&&A.cards[norm(n)])||!cardMeta(n)));
+  if(!need.length)return;MANA.busy=true;need.forEach(n=>MANA.asked.add(norm(n)));
+  try{for(let i=0;i<need.length;i+=75){const r=await fetch("https://api.scryfall.com/cards/collection",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({identifiers:need.slice(i,i+75).map(n=>({name:n}))})});
+      if(!r.ok)break;const j=await r.json();(j.data||[]).forEach(c=>{const rec=metaRec(c);META[norm(c.name)]=rec;META[norm(front(c.name))]=rec;if(A){const s=slimCard(c);A.cards[norm(c.name)]=s;A.cards[norm(front(c.name))]=s;}});}
+    lsSet(NS+"-meta",META);try{lsSet(NS+"-cards",A.cards);}catch(e){}}catch(e){}
+  MANA.busy=false;if(view==="mana")renderMana();}
+/* every land or ramp card in the decks shown, with its status (best across decks) and where it is */
+function manaRows(){const R=collRecords(),out=[];R.forEach(r=>{const decks=MANA.deck==="all"?r.decks:r.decks.filter(d=>d.id===MANA.deck);if(!decks.length)return;
+  const m=cardMeta(r.name)||{},c=mCard(r.name),info=LAND_INFO.get(norm(r.name));const land=info||BASIC_RX.test(r.name)||m.land||(c&&/\bLand\b/.test((c.tl||"").split(" // ")[0]));
+  const status=decks.reduce((s,d)=>PRI[d.status]>PRI[s]?d.status:s,"u");
+  out.push({name:r.name,rec:r,decks,status,land:!!land,info,price:r.price,c,ramp:land?null:rampKind(c),red:!land&&isReducer(c),cmc:c?c.cmc:(m.cmc||0)});});return out;}
+const pipsHTML=col=>'<span class="mpips">'+String(col||"").split("").map(ch=>'<i style="background:'+(MPIP[ch]||MPIP.C)+'"></i>').join("")+'</span>';
+const colOfCard=r=>r.info?r.info.col:BASIC_RX.test(r.name)?({Plains:"W",Island:"U",Swamp:"B",Mountain:"R",Forest:"G",Wastes:"C"})[r.name.replace("Snow-Covered ","")]:r.c&&r.c.pm&&r.c.pm.length?r.c.pm.filter(x=>"WUBRGC".includes(x)).join(""):"C";
+function renderMana(){const B=document.getElementById("manaBody");if(!B)return;const ids=Object.keys(DECKS.list);
+  if(!ids.length){B.innerHTML='<p class="w-empty">Import a deck first: this screen reads the lands and ramp in your decks.</p>';return;}
+  const rows=manaRows();manaEnsure(rows.map(r=>r.name).concat(MANA.tab==="map"?LAND_CYCLES.flatMap(x=>x[3].map(l=>l[0])):[]));
+  const tabs='<div class="mtabs"><div class="mseg">'+[["mine","My mana base"],["map","Land map"]].map(([k,l])=>'<button type="button" data-mtab="'+k+'" aria-pressed="'+(MANA.tab===k)+'">'+l+'</button>').join("")+'</div>'+
+    '<button type="button" class="ghostbtn" data-mexport>Export</button></div>';
+  if(MANA.tab==="map"){B.innerHTML=tabs+renderLandMap(rows);return;}
+  const decks='<div class="mdecks">'+[["all","All decks"]].concat(ids.map(id=>[id,DECKS.list[id].name])).map(([k,l])=>'<button type="button" data-mdeck="'+esc(k)+'" aria-pressed="'+(MANA.deck===k)+'">'+esc(l)+'</button>').join("")+'</div>';
+  const kinds='<div class="mseg">'+[["lands","Lands"],["ramp","Ramp"]].map(([k,l])=>'<button type="button" data-mkind="'+k+'" aria-pressed="'+(MANA.kind===k)+'">'+l+'</button>').join("")+'</div>';
+  const list=MANA.kind==="lands"?rows.filter(r=>r.land):rows.filter(r=>r.ramp);
+  const cnt=s=>list.filter(r=>r.status===s).length;
+  const sums='<div class="msums">'+[["Owned","have"],["Proxy","proxy"],["To buy","buy"]].map(([l,s])=>'<div class="msum '+MST[s][1]+'"><span>'+l+'</span><b>'+cnt(s)+'</b></div>').join("")+'</div>';
+  const tierOf=r=>MANA.kind==="lands"?(r.info?r.info.tier:BASIC_RX.test(r.name)?"Z":"U"):(r.cmc<=1?"S":r.cmc<=2?"A":r.cmc<=3?"B":"C");
+  const T=(MANA.kind==="lands"?LAND_TIERS:RAMP_TIERS).map(([k,name,sub])=>{const cs=list.filter(r=>tierOf(r)===k).sort((a,b)=>a.name.localeCompare(b.name));if(!cs.length&&k==="U")return "";
+    return '<section class="mtier"><header><span class="mbadge t'+k.replace("+","p")+'">'+(k==="Z"?"·":k==="U"?"?":k)+'</span><div><b>'+name+'</b><small>'+sub+'</small></div><em>'+(cs.length?cs.length+(cs.length===1?" card":" cards"):"")+'</em></header>'+
+      (cs.length?'<div class="mgrid">'+cs.map(r=>manaTile(r)).join("")+'</div>':'<p class="mnone">None in '+(MANA.deck==="all"?"your decks":"this deck")+'.</p>')+'</section>';}).join("");
+  let red="";if(MANA.kind==="ramp"){const rs=rows.filter(r=>r.red);
+    red='<section class="mtier"><header><span class="mbadge tU">−</span><div><b>Cost reducers</b><small>Theme cards that make spells cheaper, deck by deck</small></div><em>'+(rs.length?rs.length+(rs.length===1?" card":" cards"):"")+'</em></header>'+
+      (rs.length?'<div class="mgrid">'+rs.sort((a,b)=>a.name.localeCompare(b.name)).map(r=>manaTile(r,r.decks.map(d=>d.name).join(", "))).join("")+'</div>':'<p class="mnone">None found.</p>')+'</section>';}
+  B.innerHTML=tabs+decks+kinds+sums+T+red+(MANA.busy?'<p class="note">Reading card data from Scryfall…</p>':'');}
+function manaTile(r,sub){const s=MST[r.status]||MST.u,col=colOfCard(r);
+  return '<button type="button" class="mtile" data-mcard="'+esc(r.name)+'">'+pipsHTML(col)+'<b>'+esc(r.name)+'</b><small>'+esc(sub||(r.info?r.info.cycle:r.ramp||(BASIC_RX.test(r.name)?"Basic":"Land")))+'</small>'+
+    '<span class="mfoot"><i class="mst '+s[1]+'">'+s[0]+'</i>'+(r.decks.length>1?'<em>'+r.decks.length+' decks</em>':'')+'</span></button>';}
+function renderLandMap(rows){const mine=new Map(rows.filter(r=>r.land).map(r=>[norm(r.name),r]));const all=LAND_CYCLES.flatMap(c=>c[3]);
+  const stOf=n=>{const r=mine.get(norm(n));return r?r.status:"none";};
+  const sums='<div class="msums four">'+[["In your decks, of "+all.length,all.filter(l=>mine.has(norm(l[0]))).length,"all"],["Owned",all.filter(l=>stOf(l[0])==="have").length,"own"],["Proxy",all.filter(l=>stOf(l[0])==="proxy").length,"proxy"],["To buy",all.filter(l=>stOf(l[0])==="buy").length,"buy"]].map(([l,n,c])=>'<div class="msum '+c+'"><span>'+l+'</span><b>'+n+'</b></div>').join("")+'</div>';
+  const filt='<div class="mseg">'+[["all","All lands"],["missing","Not owned"]].map(([k,l])=>'<button type="button" data-monly="'+k+'" aria-pressed="'+(MANA.only===k)+'">'+l+'</button>').join("")+'</div>';
+  const T=LAND_TIERS.filter(t=>"S+ S A B C".split(" ").includes(t[0])).map(([k,name,sub])=>'<section class="mmap"><header><span class="mbadge t'+k.replace("+","p")+'">'+k+'</span><div><b>'+name+'</b><small>'+sub+'</small></div></header>'+
+    LAND_CYCLES.filter(c=>c[0]===k).map(([t,cn,fx,ls])=>{const own=ls.filter(l=>stOf(l[0])==="have").length,used=ls.filter(l=>mine.has(norm(l[0]))).length;
+      const prices=ls.map(l=>(cardMeta(l[0])||{}).eur).filter(x=>x!=null);const pr=prices.length?'<span class="money">€'+Math.min(...prices).toFixed(0)+(prices.length>1?"–"+Math.max(...prices).toFixed(0):"")+'</span>':"";
+      return '<article class="mcyc"><div class="mcychead"><b>'+cn+'</b><em>'+own+' owned · '+used+' in decks · '+ls.length+'</em></div><p>'+fx+(pr?' <span class="mpr">'+pr+'</span>':'')+'</p><div class="mchips">'+
+        ls.map(l=>{const s=stOf(l[0]),dim=MANA.only==="missing"&&s==="have";return '<button type="button" data-mcard="'+esc(l[0])+'" class="mchip '+(MST[s]||MST.none)[1]+(dim?" dim":"")+'" aria-label="'+esc(l[0])+', '+(MST[s]||MST.none)[0]+'">'+pipsHTML(l[1])+'<span>'+esc(l[0].replace(/^Temple of /,"").replace(/ (Triome|Guildgate|Pathway)$/,"").split(/[ ,]/)[0])+'</span></button>';}).join("")+'</div></article>';}).join("")+'</section>').join("");
+  const legend='<div class="mlegend"><span><i class="own"></i>Owned</span><span><i class="proxy"></i>Proxy</span><span><i class="buy"></i>In a deck, to buy</span><span><i class="none"></i>Not in your decks</span></div>';
+  return sums+filt+T+legend+'<p class="note">Tiers are a rule of thumb for multicolour Commander. Prices: lowest to highest in the cycle, from Scryfall (Cardmarket trend).</p>';}
+/* card panel: picture, price, copies you own, every deck that plays it, what to proxy */
+function openManaCard(name){const M=document.getElementById("manaModal");const R=collRecords(),rec=R.find(r=>norm(r.name)===norm(name)),info=LAND_INFO.get(norm(name)),m=cardMeta(name)||{},c=mCard(name);
+  const decks=rec?rec.decks:[],need=decks.filter(d=>d.status!=="u").reduce((t,d)=>t+(d.qty||1),0),own=copiesOf(name,rec);
+  const short=Math.max(0,need-own);
+  const verdict=!decks.length?"Not in any of your decks.":short===0?(own?"You own enough copies for every deck that plays it.":"Nothing to do."):own?"You own "+own+", your decks use "+need+": proxy "+short+".":"You don't own it: buy one, or proxy it in every deck ("+need+").";
+  M.innerHTML='<div class="box mbox"><div class="mhead"><div><small>'+esc(info?info.cycle+" · tier "+info.tier:(c&&c.tl)||m.type||"")+'</small><b>'+esc(name)+'</b></div><button type="button" class="ghostbtn" data-mclose>Close</button></div>'+
+    '<img class="mimg" alt="'+esc(name)+'" loading="lazy" src="'+esc(imgFor(front(name),rec&&rec.print))+'">'+
+    (info?'<p class="mfx">'+esc(info.fx)+'</p>':'')+
+    '<ul class="mrows"><li><span>Price</span><b class="money">'+(m.eur!=null?"€"+m.eur.toFixed(2):"no price")+'</b></li>'+
+    '<li><span>Copies you own</span><span class="mqty"><button type="button" data-mcopy="-1" aria-label="One less">−</button><b>'+own+'</b><button type="button" data-mcopy="1" aria-label="One more">+</button></span></li>'+
+    decks.map(d=>'<li><span>'+esc(d.name)+'</span><i class="mst '+(MST[d.status]||MST.u)[1]+'">'+(MST[d.status]||MST.u)[0]+'</i></li>').join("")+'</ul>'+
+    '<p class="mverdict'+(short?" warn":"")+'">'+esc(verdict)+'</p>'+
+    '<a class="ghostbtn mscry" target="_blank" rel="noopener" href="https://scryfall.com/search?q=%21%22'+encodeURIComponent(front(name))+'%22">Open on Scryfall</a></div>';
+  M.dataset.card=name;M.classList.add("open");}
+function manaExport(){const rows=manaRows(),L=[];const st=r=>(MST[r.status]||MST.u)[0],cp=r=>{const n=copiesOf(r.name,r.rec);return n?" · own "+n:"";},dk=r=>r.decks.length>1?" · "+r.decks.length+" decks":"";
+  L.push("MANA BASE · "+(MANA.deck==="all"?"all decks":DECKS.list[MANA.deck].name),"");
+  LAND_TIERS.forEach(([k,n])=>{const cs=rows.filter(r=>r.land&&(r.info?r.info.tier:BASIC_RX.test(r.name)?"Z":"U")===k);if(cs.length){L.push("// Lands "+(k==="Z"||k==="U"?"":k+" · ")+n);cs.forEach(r=>L.push("1 "+r.name+"  ["+st(r)+cp(r)+dk(r)+"]"));L.push("");}});
+  RAMP_TIERS.forEach(([k,n])=>{const cs=rows.filter(r=>r.ramp&&(r.cmc<=1?"S":r.cmc<=2?"A":r.cmc<=3?"B":"C")===k);if(cs.length){L.push("// Ramp "+k+" · "+n);cs.forEach(r=>L.push("1 "+r.name+"  ["+r.ramp+" · "+st(r)+cp(r)+dk(r)+"]"));L.push("");}});
+  const rs=rows.filter(r=>r.red);if(rs.length){L.push("// Cost reducers");rs.forEach(r=>L.push("1 "+r.name+"  ["+r.decks.map(d=>d.name).join(", ")+"]"));}
+  return L.join("\n").trim();}
+(function(){const M=document.getElementById("manaModal"),B=document.getElementById("manaBody");if(!M||!B)return;
+  B.addEventListener("click",async e=>{const b=e.target.closest("button");if(!b)return;
+    if(b.dataset.mtab){MANA.tab=b.dataset.mtab;renderMana();window.scrollTo(0,0);return;}
+    if(b.dataset.mkind){MANA.kind=b.dataset.mkind;renderMana();return;}
+    if(b.dataset.mdeck){MANA.deck=b.dataset.mdeck;renderMana();return;}
+    if(b.dataset.monly){MANA.only=b.dataset.monly;renderMana();return;}
+    if(b.dataset.mcard){openManaCard(b.dataset.mcard);return;}
+    if(b.hasAttribute("data-mexport")){const t=manaExport();try{if(navigator.share&&matchMedia("(pointer:coarse)").matches){await navigator.share({title:"Mana base",text:t});return;}}catch(x){}
+      try{await navigator.clipboard.writeText(t);b.textContent="Copied";setTimeout(()=>b.textContent="Export",1600);}catch(x){}}});
+  M.addEventListener("click",e=>{if(e.target===M||e.target.closest("[data-mclose]")){M.classList.remove("open");return;}
+    const c=e.target.closest("[data-mcopy]");if(c){const n=M.dataset.card,rec=collRecords().find(r=>norm(r.name)===norm(n));setCopies(n,copiesOf(n,rec)+(+c.dataset.mcopy));openManaCard(n);renderMana();}});
+  document.addEventListener("keydown",e=>{if(e.key==="Escape"&&M.classList.contains("open"))M.classList.remove("open");});
+  VIEWS.mana="vMana";})();

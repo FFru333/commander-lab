@@ -138,6 +138,17 @@
   </div>
 </section>
 
+<section id="vMana" class="view" aria-labelledby="manaTitle" hidden>
+  <div class="vhead">
+    <div class="vtitle" data-eyebrow="All decks">
+      <h1 class="ttl" id="manaTitle">Mana base</h1>
+      <p class="sub">Lands and ramp in your decks, best first, and a map of every main land cycle. Tap a card for its price, your copies and what to proxy.</p>
+    </div>
+  </div>
+  <div id="manaBody"></div>
+</section>
+<div id="manaModal" class="modal" role="dialog" aria-modal="true" aria-label="Card"></div>
+
 <section id="vColl" class="view" aria-labelledby="collTitle" hidden>
   <div class="vhead">
     <div class="vtitle" data-eyebrow="All decks">
@@ -145,6 +156,7 @@
       <p class="sub">Every card you marked as Owned in any deck, with prices from Scryfall. Cards to proxy or to buy stay visible through the Status filter.</p>
     </div>
     <div class="vtools">
+      <button type="button" data-go="mana">Mana base</button>
       <button id="collCsv" type="button">Copy as CSV</button>
     </div>
   </div>

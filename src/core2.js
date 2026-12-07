@@ -58,7 +58,7 @@ function collRecords(){
     const status=clsOf(x);const print=alt?x.altPrint:x.print;const added=alt?x.at:x.t;const qn=Q[n]||1;
     const k=norm(name);let r=map.get(k);
     if(!r){r={name,decks:[],ownedQty:0,anyQty:0,status:"u",print:null,added:null};map.set(k,r);}
-    r.decks.push({id,name:d.name,status,cat});r.anyQty=Math.max(r.anyQty,qn);
+    r.decks.push({id,name:d.name,status,cat,qty:qn});r.anyQty=Math.max(r.anyQty,qn);
     if(status==="have"){r.ownedQty+=qn;if(print&&!(r.print&&r.printOwned)){r.print=print;r.printOwned=true;}if(added&&(!r.added||added<r.added))r.added=added;}
     else if(!r.print&&print)r.print=print;
     if(PRI[status]>PRI[r.status])r.status=status;
@@ -511,7 +511,7 @@ function renderHome(){const ids=Object.keys(DECKS.list);const R=collRecords();co
     statTile("3","Average completion",avg+"%","",()=>setView("decks")),
     statTile("4","Still to buy",fmtE0(buy),(n=>n+(n===1?" card":" cards"))(R.filter(r=>r.status==="buy").length),()=>{setView("coll");setCollFilter("status","buy");}));
   const H=document.getElementById("homeDecks");H.innerHTML="";stats.slice(0,6).forEach(st=>H.appendChild(deckCard(st,false)));H.appendChild(newDeckCard());
-  const T=document.getElementById("homeTools");T.innerHTML=TOOLS.map(t=>'<button type="button" class="hchip" data-go="print"><span aria-hidden="true">'+t.ico+'</span>'+esc(t.t)+'</button>').join("");}
+  const T=document.getElementById("homeTools");T.innerHTML='<button type="button" class="hchip" data-go="mana">Mana base</button>'+TOOLS.map(t=>'<button type="button" class="hchip" data-go="print"><span aria-hidden="true">'+t.ico+'</span>'+esc(t.t)+'</button>').join("");}
 function renderDecks(){const A=document.getElementById("allDecks");A.innerHTML="";const ids=Object.keys(DECKS.list).sort((a,b)=>DECKS.list[a].name.localeCompare(DECKS.list[b].name));
   ids.map(deckStats).forEach(st=>A.appendChild(deckCard(st,true)));A.appendChild(newDeckCard());
   document.getElementById("decksSub").textContent=ids.length?ids.length+(ids.length===1?" deck":" decks")+". Open one to mark cards, print proxies or find its tokens.":"No decks yet. Import one to begin.";}
@@ -535,13 +535,14 @@ function setView(v){if(!VIEWS[v])v="home";const has=!!CUR,any=Object.keys(DECKS.
   document.querySelectorAll(".tab[data-view]").forEach(t=>{if(t.dataset.view===navKey)t.setAttribute("aria-current","page");else t.removeAttribute("aria-current");});
   document.getElementById("deckSel").hidden=!(v==="deck"&&Object.keys(DECKS.list).length>1);
   const h="#"+(v==="coll"?"collection":v);if(location.hash!==h)history.replaceState(null,"",h);
-  document.title=(v==="deck"&&CUR?CUR.name:{home:"Home",decks:"My decks",coll:"Collection",print:"Print House"}[v]||"")+" · Commander Desk";
+  document.title=(v==="deck"&&CUR?CUR.name:{home:"Home",decks:"My decks",coll:"Collection",print:"Print House",mana:"Mana base"}[v]||"")+" · Commander Desk";
   refreshViews();if(v!=="deck")window.scrollTo(0,0);}
 document.querySelectorAll(".tab[data-view]").forEach(t=>t.addEventListener("click",()=>setView(t.dataset.view)));
 document.addEventListener("click",e=>{const g=e.target.closest("[data-go]");if(g){e.preventDefault();setView(g.dataset.go);}const a=e.target.closest('[data-act="new"]');if(a)openImport(false);});
 window.addEventListener("hashchange",()=>{let v=location.hash.slice(1);if(v==="collection")v="coll";if(VIEWS[v]&&v!==view)setView(v);});
 function refreshViews(){if(typeof renderLabHead==="function"&&CUR){if(LAB.combos)LAB.match=matchCombos();renderLabHead();if(DTAB==="combo")renderCombos();}
   if(view==="home")renderHome();
+  if(view==="mana"&&typeof renderMana==="function")renderMana();
   if(view==="decks")renderDecks();
   if(view==="print")renderPrint();
   if(view==="deck"&&CUR){const G=gridFor("deck");if(!G.built){buildGrid(G);G.built=true;}else renderWidgets(G);}
